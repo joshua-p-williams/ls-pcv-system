@@ -1,0 +1,32 @@
+# Additive XIAO controller socket crosswalk for the W01 N16R8 carrier.
+# Coordinates use the carrier's printed solder-side labels. Carrier sockets and
+# wire routes are soldered; reorient the XIAO headers so its labeled contacts
+# match these sockets rather than changing the carrier wiring.
+schema_version: 1
+carrier:
+  rows: 22
+  columns: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, A2]
+  orientation: "Solder side; A at right, A2 at left; row 22 is the USB end"
+  xiao_orientation: "Component side remains clear of the carrier and USB-C faces row 22; reorient headers so labeled contacts match the listed carrier sockets; GND is at 20 / S"
+  socket_columns: { view_left: Y, view_right: S }
+  socket_rows: [15, 16, 17, 18, 19, 20, 21]
+  source: "Seeed Studio XIAO ESP32-S3 DIP footprint; 2.54 mm row pitch and 15.24 mm header separation"
+controllers:
+  source: "Seeed Studio standard XIAO ESP32-S3 edge pinout; D aliases are explicit"
+  wires:
+    - {id: X01, xiao: D0, gpio: 1, socket_coord: "21 / Y", target: J1.L4, target_gpio: 4, function: DISP_DC, color_code: VT, color: Violet}
+    - {id: X02, xiao: D1, gpio: 2, socket_coord: "20 / Y", target: J1.L5, target_gpio: 5, function: DISP_RST, color_code: WH, color: White}
+    - {id: X03, xiao: D3, gpio: 4, socket_coord: "18 / Y", target: J1.L6, target_gpio: 6, function: BUTTON, color_code: GY, color: Gray}
+    - {id: X04, xiao: D4, gpio: 5, socket_coord: "17 / Y", target: J1.L12, target_gpio: 8, function: I2C_SDA, color_code: GN, color: Green}
+    - {id: X05, xiao: D5, gpio: 6, socket_coord: "16 / Y", target: J1.L15, target_gpio: 9, function: I2C_SCL, color_code: YE, color: Yellow}
+    - {id: X06, xiao: D9, gpio: 8, socket_coord: "17 / S", target: J1.L16, target_gpio: 10, function: DISP_CS, color_code: BU, color: Blue}
+    - {id: X07, xiao: D10, gpio: 9, socket_coord: "18 / S", target: J1.L17, target_gpio: 11, function: SPI_MOSI, color_code: GN, color: Green}
+    - {id: X08, xiao: D8, gpio: 7, socket_coord: "16 / S", target: J1.L18, target_gpio: 12, function: SPI_CLK, color_code: YE, color: Yellow}
+  power:
+    - {id: XP01, xiao: 3V3, socket_coord: "19 / S", target: J1.L1, function: 3V3, color_code: OG, color: Orange}
+    - {id: XP02, xiao: GND, socket_coord: "20 / S", target: J1.L22, function: GND, color_code: BK, color: Black}
+    - {id: XP03, xiao: 5V, socket_coord: "21 / S", target: J1.L21, function: USB_5V, color_code: RD, color: Red}
+reserved_xiao_pins:
+  - {pin: D2, gpio: 3, reason: "Avoid this strapping pin in the initial allocation"}
+  - {pin: D6, gpio: 43, reason: "Preserve UART TX"}
+  - {pin: D7, gpio: 44, reason: "Preserve UART RX"}

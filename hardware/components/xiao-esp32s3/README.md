@@ -4,13 +4,13 @@
 
 The XIAO is the selected compact controller for the finished gauge. It performs the same computation as the [N16R8 bench board](../esp32-s3-dev-board/README.md): acquire ADC readings, apply calibration, capture peaks, handle the button and render the display. Its smaller board suits enclosure planning, while a matching XIAO bench build can exercise the final hardware configuration.
 
-Using the same ESP32-S3 family allows shared application logic. It does not make the two boards interchangeable wire for wire: header positions, available GPIOs and power paths differ. [P02](../../pinouts/xiao-esp32s3.md) defines this board's interface; W01 describes the separate N16R8 harness.
+Using the same ESP32-S3 family allows shared application logic. It does not make the two boards interchangeable wire for wire: header positions, available GPIOs and power paths differ. [P02](../../pinouts/xiao-esp32s3.md) defines this board's interface. [W01](../../wiring/bench/README.md) documents the shared bench peripherals with an N16R8 direct mapping; the proposed [L04 XIAO socket adapter and crosswalk](../../wiring/bench/protoboard/xiao-controller-addon.md) maps the XIAO to those carrier-side functions.
 
 ### Pin aliases and a limited pin budget
 
 Labels such as **D4** are board aliases; a **GPIO** number identifies the processor signal used by firmware. A physical header position is a third kind of identifier. Use P02 to relate them instead of assuming identical numbers.
 
-The planned gauge needs two I2C lines, five display lines and one button input: eight GPIOs with the current dedicated-signal approach. Keeping reserved/debug functions available constrains optional additions such as an ADC-ready signal or separate dimming output. A translator changes voltage domains without adding another I2C data/clock pair at the processor. The final XIAO allocation remains separate design work.
+The planned gauge needs two I2C lines, five display lines and one button input: eight GPIOs with the current dedicated-signal approach. Keeping reserved/debug functions available constrains optional additions such as an ADC-ready signal or separate dimming output. A translator changes voltage domains without adding another I2C data/clock pair at the processor. The candidate XIAO GPIO allocation is documented in the [L04 socket crosswalk](../../wiring/bench/protoboard/xiao-controller-addon.md); board-level verification and firmware configuration remain future work.
 
 ## Selected hardware and evidence
 
@@ -32,4 +32,4 @@ Battery support is listed, but battery operation is not selected for this gauge.
 
 The [firmware requirements](../../../firmware/README.md#board-configurations) call for explicit board configurations and shared measurement/UI logic. Flash stores the program and persisted content; RAM/PSRAM holds temporary working state. Calibration and user settings need an explicit persistent-storage implementation.
 
-Start with the [gauge integration guide](../gauge-electronics/README.md), then P02 for exact interfaces and [A02](../../architecture/power-system.md) for supply responsibilities. A future XIAO harness must document complete wiring and phased bring-up against this board's own power and pin configuration.
+Start with the [gauge integration guide](../gauge-electronics/README.md), then P02 for exact interfaces and [A02](../../architecture/power-system.md) for supply responsibilities. W01 and its L04 adapter provide the proposed bench wiring and phased bring-up path; confirm the received board revision, GPIO allocation, USB/VBUS behavior and regulator margin before treating the XIAO configuration as build-verified.

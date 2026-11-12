@@ -8,7 +8,7 @@ not purchased pigtail colors or verified terminal functions. Label and record su
 
 | Bundle / wire | Net or function | Planned color | Endpoint A | Endpoint B | Evidence / dependency |
 | --- | --- | --- | --- | --- | --- |
-| W_USB / 1 | USB cable | Unassigned (see note) | USB_SOURCE.PLUG | J1.USB_NATIVE | Complete USB cable, NOT one conductor.; Native USB: left front view / USB label; COM unused.; Computer cable must support data; source/load capacity Q12.; Color unspecified: complete factory cable. |
+| W_USB / 1 | USB cable | Unassigned (see note) | USB_SOURCE.PLUG | J1.USB_NATIVE | Complete USB cable, NOT one conductor.; This J1 connection is N16R8-only: native USB, left front view / USB label; COM unused.; XIAO uses its own USB-C port; see L04 power crosswalk, not J1.USB_NATIVE.; Computer cable must support data; source/load capacity Q12.; Color unspecified: complete factory cable. |
 | W_RAIL / 1 | 3V3 | OG / Orange | J1.L1 | RAILS.3V3 | Carrier feeds: L1 3V3, L22 GND, L21 nominal 5 V.; IN-OUT closed; USB-OTG open; family assumption Q30.; 5 V is after USB input diode; voltage/load checks Q05/Q12.; Length (mm), termination and substitutions: as-built record. |
 | W_RAIL / 2 | GND | BK / Black | J1.L22 | RAILS.GND | Carrier feeds: L1 3V3, L22 GND, L21 nominal 5 V.; IN-OUT closed; USB-OTG open; family assumption Q30.; 5 V is after USB input diode; voltage/load checks Q05/Q12.; Length (mm), termination and substitutions: as-built record. |
 | W_RAIL / 3 | 5V_USB | RD / Red | J1.L21 | RAILS.5V | Carrier feeds: L1 3V3, L22 GND, L21 nominal 5 V.; IN-OUT closed; USB-OTG open; family assumption Q30.; 5 V is after USB input diode; voltage/load checks Q05/Q12.; Length (mm), termination and substitutions: as-built record. |
