@@ -56,15 +56,33 @@ references, and display acquired pressure readings. Begin with measured battery 
 the planned water-column U-tube and the purchased digital manometer for controlled sensor tests.
 The approved scope, acceptance criteria, and phased tasks are in the
 [M02 feature documents](../features/M02-sensor-to-display/feature.md) and
-[task list](../features/M02-sensor-to-display/tasks.md). Phase 3 voltage-only bench verification is
-complete. M02 Phase 6 now has a compiled four-page live composition and confirmed, versioned zero
-storage; 35 host tests pass. Controlled pressure characterization and on-device zero persistence
-checks remain open. See the [M02 task record](../features/M02-sensor-to-display/tasks.md) for
-phase-level evidence and unchecked work.
+[task list](../features/M02-sensor-to-display/tasks.md). M02 is complete: the N16R8 live target was
+built and exercised, voltage acquisition was checked against measured battery inputs, the live
+pressure path was compared with the S8830 manometer, and the four-page interface and per-device
+zero workflow were verified. The reported pressure comparison was within approximately 0.1–0.3
+inH2O during a manual sweep; this is a practical prototype comparison, not a certified calibration.
+Host tests pass 38/38. See the [M02 task record](../features/M02-sensor-to-display/tasks.md) for
+commands, evidence, and test limits.
 
-**Why next:** M01 established the display and button with synthetic data. Replacing the synthetic
-source with a measured signal is the next useful vertical slice, and staged electrical and pressure
-checks can isolate acquisition, conversion, and display issues before vehicle testing.
+**Why it followed M01:** M01 established the display and button with synthetic data. Replacing the
+synthetic source with a measured signal was the next useful vertical slice, and staged electrical
+and pressure checks isolated acquisition, conversion, and display issues before vehicle testing.
+
+### M03 — XIAO firmware parity
+
+Bring the current live gauge experience to the XIAO ESP32-S3 while retaining the N16R8 as a
+supported comparison target. Select the board at compile time with separate PlatformIO environments
+and shared application behavior. Completion includes physical bench verification of the display,
+button, live pressure path, zero workflow, and per-device persistence. The
+[M03 brainstorm](../features/M03-xiao-firmware-parity/brainstorm.md) records the agreed direction.
+The [feature definition](../features/M03-xiao-firmware-parity/feature.md),
+[research](../features/M03-xiao-firmware-parity/research.md), and
+[architecture](../features/M03-xiao-firmware-parity/architecture.md) are approved. The
+[plan](../features/M03-xiao-firmware-parity/plan.md) is approved. The [tasks](../features/M03-xiao-firmware-parity/tasks.md) are drafted for review; implementation has not started.
+
+**Why next:** M02 established the live sensor-to-display path on the N16R8. The XIAO is the selected
+finished-gauge controller, so bringing the same behavior to it is the next step toward using the
+project's intended hardware without duplicating application logic.
 
 ## How to use this sequence
 
