@@ -5,10 +5,10 @@
 <rect width="1900" height="1830" fill="#f4f6f9"/>
 <text x="50" y="56" font-size="17" fill="#477186" font-weight="700">PCV / BENCH BUILD</text>
 <text x="50" y="105" font-size="34" fill="#25364a" font-weight="700">XIAO controller socket add-on</text>
-<text x="50" y="140" font-size="18" fill="#5e6e7c">CARRIER CROSSWALK • GND at 20 / S • XIAO headers to be reoriented • USB-C faces row 22</text>
+<text x="50" y="140" font-size="18" fill="#5e6e7c">CARRIER CROSSWALK • GND at 20 / S • installed orientation • USB-C faces row 22</text>
 <rect x="55" y="230" width="760" height="1450" rx="14" fill="#e9f2ed" stroke="#9bad9f"/>
 <text x="80" y="268" class="head" fill="#25364a">Carrier grid detail</text>
-<text x="80" y="290" class="small" fill="#5e6e7c">Rows 01–22 • proposed XIAO-to-J1.Q connections</text>
+<text x="80" y="290" class="small" fill="#5e6e7c">Rows 01–22 • XIAO-to-J1.Q crosswalk</text>
 <rect x="70" y="312" width="660" height="1316" rx="10" fill="#dce9f4" fill-opacity="0.12" stroke="#7996b4" stroke-opacity="0.65" stroke-dasharray="7 5"/>
 <rect x="152.0" y="1149.8" width="496.1" height="420.5" rx="10" fill="#dce9f4" fill-opacity="0.52" stroke="#7193b5" stroke-width="2.2" stroke-dasharray="7 5"/>
 <text x="45" y="345" class="small" text-anchor="end" fill="#526c5f" font-weight="600">01</text>
@@ -355,57 +355,57 @@
 <circle cx="220" cy="1480" r="10" fill="#f4e5bf" stroke="#b58a37" stroke-width="2.4"/>
 <circle cx="580" cy="1540" r="10" fill="#f4e5bf" stroke="#b58a37" stroke-width="2.4"/>
 <circle cx="220" cy="1540" r="10" fill="#f4e5bf" stroke="#b58a37" stroke-width="2.4"/>
-<g class="wire" id="X01" tabindex="0" role="graphics-symbol" data-start="21 / Y" data-end="J1.L4"><title>X01: D0 mates at carrier socket (21 / Y) → J1.L4 (04 / Q); DISP_DC; Violet wire; proposed route.</title>
+<g class="wire" id="X01" tabindex="0" role="graphics-symbol" data-start="21 / Y" data-end="J1.L4"><title>X01: D0 mates at carrier socket (21 / Y) → J1.L4 (04 / Q); DISP_DC; Violet wire; diagram route.</title>
 <path d="M 220 1540 L 250 1540 L 250 760 L 589 760 L 589 520 L 700 520" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1540 L 250 1540 L 250 760 L 589 760 L 589 520 L 700 520" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1540 L 250 1540 L 250 760 L 589 760 L 589 520 L 700 520" fill="none" stroke="#8643b9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X02" tabindex="0" role="graphics-symbol" data-start="20 / Y" data-end="J1.L5"><title>X02: D1 mates at carrier socket (20 / Y) → J1.L5 (05 / Q); DISP_RST; White wire; proposed route.</title>
+<g class="wire" id="X02" tabindex="0" role="graphics-symbol" data-start="20 / Y" data-end="J1.L5"><title>X02: D1 mates at carrier socket (20 / Y) → J1.L5 (05 / Q); DISP_RST; White wire; diagram route.</title>
 <path d="M 220 1480 L 274 1480 L 274 820 L 599.2 820 L 599.2 580 L 700 580" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1480 L 274 1480 L 274 820 L 599.2 820 L 599.2 580 L 700 580" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1480 L 274 1480 L 274 820 L 599.2 820 L 599.2 580 L 700 580" fill="none" stroke="#77808a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X03" tabindex="0" role="graphics-symbol" data-start="18 / Y" data-end="J1.L6"><title>X03: D3 mates at carrier socket (18 / Y) → J1.L6 (06 / Q); BUTTON; Gray wire; proposed route.</title>
+<g class="wire" id="X03" tabindex="0" role="graphics-symbol" data-start="18 / Y" data-end="J1.L6"><title>X03: D3 mates at carrier socket (18 / Y) → J1.L6 (06 / Q); BUTTON; Gray wire; diagram route.</title>
 <path d="M 220 1360 L 298 1360 L 298 880 L 609.4 880 L 609.4 640 L 700 640" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1360 L 298 1360 L 298 880 L 609.4 880 L 609.4 640 L 700 640" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1360 L 298 1360 L 298 880 L 609.4 880 L 609.4 640 L 700 640" fill="none" stroke="#68788d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X04" tabindex="0" role="graphics-symbol" data-start="17 / Y" data-end="J1.L12"><title>X04: D4 mates at carrier socket (17 / Y) → J1.L12 (12 / Q); I2C_SDA; Green wire; proposed route.</title>
+<g class="wire" id="X04" tabindex="0" role="graphics-symbol" data-start="17 / Y" data-end="J1.L12"><title>X04: D4 mates at carrier socket (17 / Y) → J1.L12 (12 / Q); I2C_SDA; Green wire; diagram route.</title>
 <path d="M 220 1300 L 322 1300 L 322 940 L 619.6 940 L 619.6 1000 L 700 1000" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1300 L 322 1300 L 322 940 L 619.6 940 L 619.6 1000 L 700 1000" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1300 L 322 1300 L 322 940 L 619.6 940 L 619.6 1000 L 700 1000" fill="none" stroke="#12864d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X05" tabindex="0" role="graphics-symbol" data-start="16 / Y" data-end="J1.L15"><title>X05: D5 mates at carrier socket (16 / Y) → J1.L15 (15 / Q); I2C_SCL; Yellow wire; proposed route.</title>
+<g class="wire" id="X05" tabindex="0" role="graphics-symbol" data-start="16 / Y" data-end="J1.L15"><title>X05: D5 mates at carrier socket (16 / Y) → J1.L15 (15 / Q); I2C_SCL; Yellow wire; diagram route.</title>
 <path d="M 220 1240 L 346 1240 L 346 1120 L 629.8 1120 L 629.8 1180 L 700 1180" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1240 L 346 1240 L 346 1120 L 629.8 1120 L 629.8 1180 L 700 1180" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 220 1240 L 346 1240 L 346 1120 L 629.8 1120 L 629.8 1180 L 700 1180" fill="none" stroke="#d6a600" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X06" tabindex="0" role="graphics-symbol" data-start="17 / S" data-end="J1.L16"><title>X06: D9 mates at carrier socket (17 / S) → J1.L16 (16 / Q); DISP_CS; Blue wire; proposed route.</title>
+<g class="wire" id="X06" tabindex="0" role="graphics-symbol" data-start="17 / S" data-end="J1.L16"><title>X06: D9 mates at carrier socket (17 / S) → J1.L16 (16 / Q); DISP_CS; Blue wire; diagram route.</title>
 <path d="M 580 1300 L 640 1300 L 640 1240 L 700 1240" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1300 L 640 1300 L 640 1240 L 700 1240" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1300 L 640 1300 L 640 1240 L 700 1240" fill="none" stroke="#287bd1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X07" tabindex="0" role="graphics-symbol" data-start="18 / S" data-end="J1.L17"><title>X07: D10 mates at carrier socket (18 / S) → J1.L17 (17 / Q); SPI_MOSI; Green wire; proposed route.</title>
+<g class="wire" id="X07" tabindex="0" role="graphics-symbol" data-start="18 / S" data-end="J1.L17"><title>X07: D10 mates at carrier socket (18 / S) → J1.L17 (17 / Q); SPI_MOSI; Green wire; diagram route.</title>
 <path d="M 580 1360 L 650.2 1360 L 650.2 1300 L 700 1300" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1360 L 650.2 1360 L 650.2 1300 L 700 1300" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1360 L 650.2 1360 L 650.2 1300 L 700 1300" fill="none" stroke="#12864d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="X08" tabindex="0" role="graphics-symbol" data-start="16 / S" data-end="J1.L18"><title>X08: D8 mates at carrier socket (16 / S) → J1.L18 (18 / Q); SPI_CLK; Yellow wire; proposed route.</title>
+<g class="wire" id="X08" tabindex="0" role="graphics-symbol" data-start="16 / S" data-end="J1.L18"><title>X08: D8 mates at carrier socket (16 / S) → J1.L18 (18 / Q); SPI_CLK; Yellow wire; diagram route.</title>
 <path d="M 580 1240 L 660.4 1240 L 660.4 1360 L 700 1360" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1240 L 660.4 1240 L 660.4 1360 L 700 1360" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1240 L 660.4 1240 L 660.4 1360 L 700 1360" fill="none" stroke="#d6a600" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="XP01" tabindex="0" role="graphics-symbol" data-start="19 / S" data-end="J1.L1"><title>XP01: 3V3 mates at carrier socket (19 / S) → J1.L1 (01 / Q); 3V3; Orange wire; proposed route.</title>
+<g class="wire" id="XP01" tabindex="0" role="graphics-symbol" data-start="19 / S" data-end="J1.L1"><title>XP01: 3V3 mates at carrier socket (19 / S) → J1.L1 (01 / Q); 3V3; Orange wire; diagram route.</title>
 <path d="M 580 1420 L 670.6 1420 L 670.6 340 L 700 340" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1420 L 670.6 1420 L 670.6 340 L 700 340" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1420 L 670.6 1420 L 670.6 340 L 700 340" fill="none" stroke="#e98117" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="XP02" tabindex="0" role="graphics-symbol" data-start="20 / S" data-end="J1.L22"><title>XP02: GND mates at carrier socket (20 / S) → J1.L22 (22 / Q); GND; Black wire; proposed route.</title>
+<g class="wire" id="XP02" tabindex="0" role="graphics-symbol" data-start="20 / S" data-end="J1.L22"><title>XP02: GND mates at carrier socket (20 / S) → J1.L22 (22 / Q); GND; Black wire; diagram route.</title>
 <path d="M 580 1480 L 680.8 1480 L 680.8 1600 L 700 1600" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1480 L 680.8 1480 L 680.8 1600 L 700 1600" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1480 L 680.8 1480 L 680.8 1600 L 700 1600" fill="none" stroke="#263445" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g class="wire" id="XP03" tabindex="0" role="graphics-symbol" data-start="21 / S" data-end="J1.L21"><title>XP03: 5V mates at carrier socket (21 / S) → J1.L21 (21 / Q); USB_5V; Red wire; proposed route.</title>
+<g class="wire" id="XP03" tabindex="0" role="graphics-symbol" data-start="21 / S" data-end="J1.L21"><title>XP03: 5V mates at carrier socket (21 / S) → J1.L21 (21 / Q); USB_5V; Red wire; diagram route.</title>
 <path d="M 580 1540 L 691 1540 L 691 1540 L 700 1540" fill="none" stroke="#f8faf9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1540 L 691 1540 L 691 1540 L 700 1540" fill="none" stroke="#607080" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 580 1540 L 691 1540 L 691 1540 L 700 1540" fill="none" stroke="#d4353e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -544,6 +544,6 @@
 <text x="900" y="1420" class="small" fill="#516176">N16R8 module components sit on the far side of the carrier.</text>
 <rect x="55" y="1700" width="1795" height="110" rx="14" fill="#fff4dc" stroke="#d9bd75"/>
 <text x="80" y="1738" font-size="20" fill="#624f1e" font-weight="700">XIAO module preparation</text>
-<text x="80" y="1768" class="body" fill="#4f4b3b">The crosswalk maps the carrier as wired (GND at 20/S); reorient XIAO headers to match it.</text>
-<text x="80" y="1795" class="body" fill="#4f4b3b">Leave carrier wires in place; verify all labeled pin-to-carrier connections after header rework and before power.</text>
+<text x="80" y="1768" class="body" fill="#4f4b3b">XIAO pin mapping matches the carrier sockets; USB-C faces row 22.</text>
+<text x="80" y="1795" class="body" fill="#4f4b3b">For assembly or repair, verify pin-to-carrier continuity with power disconnected.</text>
 </svg>

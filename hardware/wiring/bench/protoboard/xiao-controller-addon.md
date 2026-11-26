@@ -2,15 +2,15 @@
 
 This add-on places two dedicated 7-pin female socket strips inside the existing N16R8 socket footprint. It lets the shared bench peripherals be used by either controller, one installed at a time. The existing N16R8 W01 and L04 views remain the baseline and are preserved.
 
-> The crosswalk below maps XIAO pins to the carrier's existing solder-side socket coordinates. GND is at row 20, column S. Reorient the XIAO headers so the labeled pins match these sockets; do not move the soldered carrier wires. Verify labeled pins against their mapped socket contacts before powering.
+> The crosswalk below maps XIAO pins to the carrier's existing solder-side socket coordinates. GND is at row 20, column S. The documented orientation places USB-C toward row 22 and the labeled pins at their mapped socket contacts; carrier wires remain unchanged. The XIAO operated in this orientation during M03 bench verification.
 
-![Proposed solder-side XIAO socket add-on with colored proposed wire routes](generated/xiao-controller-addon.svg)
+![Solder-side XIAO socket add-on with colored carrier crosswalk routes](generated/xiao-controller-addon.svg)
 
 [Open the SVG directly](generated/xiao-controller-addon.svg) to hover or focus individual wires for their IDs, endpoints, functions and colors; the [PNG preview](generated/xiao-controller-addon.png) is static.
 
 ## XIAO socket coordinates
 
-The XIAO uses 7 contacts per side at 2.54 mm pitch. Seeed's published DIP footprint places the two contact rows 15.24 mm apart, exactly six holes on this 2.54 mm protoboard grid. The dedicated socket strips sit at columns S and Y, between the existing N16R8 header columns Q and A2, on rows 15–21. Coordinates in the table and SVG identify carrier socket holes that each XIAO pin must mate with after header reorientation; they are not a second set of board-local pin coordinates. GND is at 20/S, 3V3 at 19/S, and 5V/VBUS at 21/S. The SVG highlights the XIAO's nominal 21 x 17.8 mm body projection and labels its header projection and component-facing side; the N16R8 outline is retained faintly for context. Keep USB-C toward row 22. Carrier sockets and wire routes remain unchanged.
+The XIAO uses 7 contacts per side at 2.54 mm pitch. Seeed's published DIP footprint places the two contact rows 15.24 mm apart, exactly six holes on this 2.54 mm protoboard grid. The dedicated socket strips sit at columns S and Y, between the existing N16R8 header columns Q and A2, on rows 15–21. Coordinates in the table and SVG identify the carrier socket holes corresponding to each XIAO pin; they are not a second set of board-local pin coordinates. GND is at 20/S, 3V3 at 19/S, and 5V/VBUS at 21/S. The SVG highlights the XIAO's nominal 21 x 17.8 mm body projection and labels its header projection and component-facing side; the N16R8 outline is retained faintly for context. USB-C faces row 22. Carrier sockets and wire routes remain unchanged.
 
 | Carrier solder-side row | Column Y socket contact (view-left) | Column S socket contact (view-right) |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ The two new strips are independent removable sockets; they are not electrically 
 
 ## Controller and peripheral signal crosswalk
 
-The N16R8 socket destinations below carry the existing W01 peripheral nets and are unchanged. Each coordinate identifies the carrier socket contact to which the named XIAO pin must connect when the headers are reoriented. The GPIO choices remain a candidate allocation, not a firmware configuration. This mapping avoids D2/GPIO3, preserves D6/D7 for UART, leaves the native USB GPIOs alone, and consumes eight GPIOs for the same eight project signals.
+The N16R8 socket destinations below carry the existing W01 peripheral nets and are unchanged. Each coordinate identifies the carrier socket contact paired with the named XIAO pin. This is the active firmware allocation, not a candidate: M03 exercised the corresponding shared application on the XIAO. The mapping avoids D2/GPIO3, leaves D6/D7 available for UART, preserves native USB GPIOs, and consumes eight GPIOs for the same eight project signals.
 
 | Circuit | XIAO pin / GPIO → carrier socket (row / column) | Wire color | N16R8 socket pin / GPIO (row / column) | Function supported |
 | --- | --- | --- | --- | --- |
@@ -48,13 +48,13 @@ The N16R8 socket destinations below carry the existing W01 peripheral nets and a
 
 When the XIAO is installed, its USB-linked 5V pin feeds the carrier's nominal 5 V branch at J1.L21; its regulated 3V3 pin feeds the carrier 3.3 V branch at J1.L1; and GND joins at J1.L22. Use the XIAO's USB-C port as the single source for this configuration. Do not connect a second USB-powered controller or an external 5 V source while the XIAO is installed. The N16R8 remains unplugged. The display and translator loads on the XIAO 3V3 rail still need current-margin verification before extended use.
 
-After reorienting the XIAO headers, remove power and verify the module's silkscreen labels against the listed carrier socket coordinates. In particular, confirm GND at row 20 / S, 3V3 at row 19 / S, and 5V/VBUS at row 21 / S. Then check continuity from every labeled XIAO pin through its socket to the named N16R8 socket contact. Confirm the three power nets are not shorted, then power the XIAO-only controller setup and measure 3.3 V and 5 V relative to carrier ground before plugging in removable peripheral modules. These checks verify adapter wiring and unloaded rails, not firmware compatibility or regulator load margin.
+For assembly or repair, remove power and verify the module's silkscreen labels against the listed carrier socket coordinates. In particular, confirm GND at row 20 / S, 3V3 at row 19 / S, and 5V/VBUS at row 21 / S. Then check continuity from every labeled XIAO pin through its socket to the named N16R8 socket contact. Confirm the three power nets are not shorted, then power the XIAO-only controller setup and measure 3.3 V and 5 V relative to carrier ground before plugging in removable peripheral modules. M03 recorded operation and rail spot checks at these positions; it did not record a complete pin-by-pin continuity audit or regulator load-margin test.
 
 ## Evidence and limits
 
 - The standard-board pin names and GPIO aliases follow [Seeed's XIAO ESP32-S3 pin map](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) and the repository's [P02 interface record](../../../pinouts/xiao-esp32s3.md).
 - Header pitch and row separation follow Seeed's [published XIAO ESP32-S3 DIP footprint](https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/master/Seeed%20Studio%20XIAO%20Series%20Library/XIAO-ESP32-S3-DIP.kicad_mod); Seeed lists the standard module body as 21 x 17.8 mm in its [getting-started reference](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/).
 - N16R8 socket pins, carrier grid coordinates, and W01 colors come from the existing [W01 connection schedule](../generated/connections.md) and [L04 solder-side map](coordinate-map.md).
-- Carrier socket locations and N16R8 destinations follow the reported solder-side board map and the existing L04/W01 sources. The XIAO header rework is planned; final pin-by-pin continuity, rail behavior, and firmware build remain unverified.
+- Carrier socket locations and N16R8 destinations follow the reported solder-side board map and existing L04/W01 sources. M03 confirms the documented orientation, firmware mapping, initial rail behavior, and live operation on the assembled bench. It does not close the broader pin-by-pin wiring audit or regulator load-margin question.
 
-Regenerate this page and its SVG from [`xiao-controller-addon.yml`](xiao-controller-addon.yml) with [`generate-xiao-addon.py`](generate-xiao-addon.py). The full-row solder-side grid follows the carrier's printed orientation. Each indexed SVG route has a hover/focus tooltip with its ID, endpoints, function and wire color. Routes show the carrier socket positions and the XIAO pins intended to match them after header rework; they do not establish that the rework is complete.
+Regenerate this page and its SVG from [`xiao-controller-addon.yml`](xiao-controller-addon.yml) with [`generate-xiao-addon.py`](generate-xiao-addon.py). The full-row solder-side grid follows the carrier's printed orientation. Each indexed SVG route has a hover/focus tooltip with its ID, endpoints, function and wire color. Route bends make the connection map readable; they are not measured or as-built wire paths.

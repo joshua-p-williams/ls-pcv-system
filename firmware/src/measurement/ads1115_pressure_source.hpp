@@ -72,6 +72,9 @@ class Ads1115PressureSource {
   std::array<std::uint32_t, gauge_core::kMaximumZeroCaptureSamples>
       zeroSamples_{};
   std::size_t zeroSampleCount_ = 0;
+  std::uint32_t zeroCaptureMinimumMicrovolts_ = 0;
+  std::uint32_t zeroCaptureMaximumMicrovolts_ = 0;
+  bool hasZeroCaptureWindow_ = false;
   bool zeroInitialized_ = false;
   bool zeroCaptureActive_ = false;
   Ads1115Result lastDeviceResult_ = Ads1115Result::kNotInitialized;

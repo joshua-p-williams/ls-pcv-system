@@ -1,10 +1,10 @@
 # Firmware development environment
 
 This guide sets up the firmware project in VS Code with PlatformIO and provides matching command
-line instructions. The default `n16r8` build is now the M02 live sensor-to-display application on
-the ESP32-S3 N16R8 development board. It reads the FTP sensor through the ADS1115, displays the
-provisional family-model pressure on the GC9A01, and uses long press to cycle Gauge, Trend, and
-Min/Max. The `n16r8_demo` target preserves the sensor-free M01 synthetic demonstration. The
+line instructions. The default `n16r8` build and the `xiao` build run the same M02 live
+sensor-to-display application on their respective ESP32-S3 carriers. It reads the FTP sensor
+through the ADS1115, displays provisional family-model pressure on the GC9A01, and uses long press
+to cycle Gauge, Trend, Min/Max, and Settings. The `n16r8_demo` target preserves the sensor-free M01 synthetic demonstration. The
 `n16r8_adc` environment is a focused voltage-only bench utility that reports ADS1115 codes and
 calculated A0 voltage without presenting an electrical test voltage as crankcase pressure. USB
 serial output is optional diagnostics, not a heartbeat or runtime dependency.
@@ -12,9 +12,9 @@ Native Windows and native Linux are supported development environments; WSL does
 native Linux verification environment.
 
 The project pins PlatformIO Espressif 32 **8.0.0**, which supplies Arduino-ESP32 **3.3.12**. The
-N16R8 firmware has built and uploaded from Windows using PlatformIO Core 6.2.0. The same N16R8,
-button, and display configuration has been exercised on the bench. Native Linux host tests, build,
-and upload remain pending; treat host-specific Linux steps below as instructions to verify.
+N16R8 and XIAO live firmware targets have built and uploaded from Windows using PlatformIO Core
+6.2.0 and have been exercised on the bench. Native Linux host tests, build, and upload remain
+pending; treat host-specific Linux steps below as instructions to verify.
 
 ## Prerequisites
 
@@ -24,10 +24,10 @@ and upload remain pending; treat host-specific Linux steps below as instructions
   is not required.
 - On native Linux, install `python3-venv` if it is not already available. PlatformIO's extension
   uses a Python virtual environment during setup.
-- Connect the N16R8 development board through its W01-selected native USB port when uploading or
-  using the serial monitor. Windows COM3 was observed on the development computer, but the port
-  must be selected from the current host's device list. The received carrier revision is not
-  identified by the firmware build profile.
+- Connect one controller at a time through its native USB port when uploading or using the serial
+  monitor. Windows COM3 was observed for the N16R8 and COM6 for the XIAO during separate sessions;
+  select the current port from the host's device list. The XIAO PCB revision is not identified by
+  the firmware build profile.
 
 ## Open the project in VS Code
 
@@ -39,11 +39,11 @@ and upload remain pending; treat host-specific Linux steps below as instructions
 3. Use the PlatformIO toolbar or Project Tasks to run **Build**, **Upload**, and **Monitor**.
    The configured serial monitor speed is 115200 baud.
 
-The project has three environments: `n16r8` for the live application, `n16r8_demo` for the M01
-synthetic demo, and `n16r8_adc` for M02 ADC-voltage bring-up. The two display environments use the
-N16R8 board profile, which describes the ESP32-S3 WROOM-1
-N16R8 memory configuration and enables the native USB CDC serial interface selected by W01. The
-profile does not identify the exact carrier-board revision.
+The project has five environments: `n16r8` and `xiao` for the shared live application,
+`n16r8_demo` for the M01 synthetic demo, `n16r8_adc` for M02 ADC-voltage bring-up, and `native` for
+host tests. `n16r8` remains the default. The N16R8 profile describes its WROOM-1 N16R8 memory
+configuration; the XIAO uses PlatformIO's `seeed_xiao_esp32s3` board profile. Both targets enable
+native USB CDC diagnostics. A build profile does not identify the exact physical carrier revision.
 
 ## Use the command line
 
@@ -58,9 +58,10 @@ pio device list
 pio device monitor -p <serial-port> -b 115200
 ```
 
-Use an explicit environment so the intended program is clear. `pio run -e n16r8` builds the live
-M02 application; `pio run -e n16r8_demo` builds the M01 synthetic demo; `pio run -e n16r8_adc`
-builds the M02 ADC bench utility. Upload commands use automatic port discovery when possible;
+Use an explicit environment so the intended program and controller are clear. `pio run -e n16r8`
+builds the live M02 application for the N16R8; `pio run -e xiao` builds that same application for
+the XIAO; `pio run -e n16r8_demo` builds the M01 synthetic demo; `pio run -e n16r8_adc` builds the
+N16R8 ADC bench utility. Upload commands use automatic port discovery when possible;
 specify the board's actual port if needed:
 
 ```text
@@ -79,18 +80,32 @@ Build before connecting hardware:
 pio run
 ```
 
-With the N16R8 board connected to the W01-selected native USB port, upload the firmware:
+With the intended controller connected to its native USB port, upload the matching live firmware.
+For the default N16R8 environment:
 
 ```text
 pio run -t upload
 ```
 
+For the XIAO, select its environment and the port currently assigned by the host:
+
+```text
+pio run -e xiao
+pio run -e xiao -t upload --upload-port <serial-port>
+pio device monitor -p <serial-port> -b 115200
+```
+
+The XIAO was uploaded over USB-C on COM6 during bench verification; the N16R8 native USB
+connection was previously observed as COM3. These are host observations, not fixed assignments.
+Keep only the selected controller installed and connected when uploading.
+
 Open the serial monitor at 115200 baud to see `M02_LIVE` acquisition diagnostics. The live gauge
 uses the documented 1.500 V family zero default, so the recorded atmospheric sensor output may
 appear as a small positive provisional value until a confirmed Settings zero is saved. A long press
 cycles Gauge, Trend, Min/Max, and Settings; measurement-page clicks do not alter the live value.
-Settings offers a confirmed atmospheric offset capture with Cancel selected by default. Pressure is
-still provisional until Phase 5 bench characterization. The firmware does not print a periodic
+Settings offers a confirmed atmospheric offset capture with Cancel selected by default. The
+prototype pressure conversion was manually compared with an S8830 manometer; this was not a
+calibration and does not validate engine status thresholds. The firmware does not print a periodic
 heartbeat and does not wait for a monitor. The USB CDC transmit timeout is zero so optional
 diagnostics cannot wait indefinitely for a host. Closing or reopening the monitor must not reset the
 display or stop acquisition/button behavior.

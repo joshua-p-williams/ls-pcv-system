@@ -25,26 +25,28 @@ been verified by this firmware research.
 - PlatformIO's official XIAO board page and the `v8.0.0` board manifest, Espressif's Arduino USB
   CDC documentation, and PlatformIO's environment inheritance documentation.
 
-## Existing firmware boundaries
+## Firmware boundaries found before Phase 1
 
-The firmware already contains useful shared layers, but the embedded composition and display
-adapter currently select N16R8 details directly:
+The following table records the implementation reviewed during M03 research, before Phase 1's
+profile refactor. The final column reconciles those findings with the implemented Phase 1 boundary;
+the baseline observations remain useful for understanding why the refactor was needed.
 
-| Existing area | Current evidence | Relevance to XIAO support |
+| Existing area | Pre-Phase 1 evidence | M03 Phase 1 result |
 | --- | --- | --- |
-| Gauge and measurement rules | The private `gauge-core` library and `src/measurement/` hold pressure conversion, sampling, status, history, and zero-capture behavior. Native tests compile the measurement core without Arduino hardware. | Preserve these components and their tests as shared code. Do not fork measurement behavior by board. |
-| Live application composition | `src/main.cpp` includes `board/n16r8/board_config.hpp`, constructs the button and display from N16R8 settings, and directly constructs the N16R8-namespaced Wire adapter. | This is the main present coupling to remove or contain. A second `main.cpp` would duplicate task ownership, page handling, queues, and zero interaction. |
-| Button adapter | `BetterButtonInput` accepts a GPIO number in its constructor and translates BetterButton events to the shared gesture enum. | The input adapter is already parameterized; it need not have a board-specific implementation for a different GPIO. |
-| I2C adapter | `ArduinoWireBus` accepts `TwoWire`, SDA/SCL GPIOs, clock, and timeout. Its implementation uses only those values and Arduino `Wire`, but its files and namespace currently say `board/n16r8`. | The behavior is reusable; the name/location suggests a board dependency that is not present in the implementation. Architecture should decide whether to move it into shared Arduino hardware support or expose it through a board composition layer. |
-| Display adapter | `display/lvgl_gc9a01.cpp` contains the shared LVGL pages and LovyanGFX panel setup. It imports N16R8 constants directly for SPI pins and display dimensions. | Keep one UI implementation. Supply selected board pins at a narrow configuration boundary; keep screen dimensions and common rendering behavior separate from controller pin assignments where appropriate. |
-| Zero storage | `PreferencesZeroStore` uses the ESP32 Arduino Preferences API; no N16R8 GPIO is involved. | Keep the same implementation for both ESP32-S3 targets. Each board's flash/NVS is separate, so the XIAO has its own zero record. |
-| PlatformIO targets | `n16r8` is the live build, `n16r8_demo` is the synthetic comparison, `n16r8_adc` is a focused electrical diagnostic, and `native` runs host tests. | M03 adds only the live XIAO target. Do not create a XIAO synthetic target. Retain and regression-check existing targets as appropriate. |
+| Gauge and measurement rules | The private `gauge-core` library and `src/measurement/` hold pressure conversion, sampling, status, history, and zero-capture behavior. Native tests compile the measurement core without Arduino hardware. | These components and their tests remain shared; Phase 1 did not fork measurement behavior by board. |
+| Live application composition | `src/main.cpp` directly selected `board/n16r8/board_config.hpp` and the N16R8-namespaced Wire adapter. | `board/active_config.hpp` now selects `board::ActivePins` from one target macro. The shared composition uses those pins and shared peripheral constants. |
+| Button adapter | `BetterButtonInput` accepts a GPIO number in its constructor and translates BetterButton events to the shared gesture enum. | The adapter remains shared and receives the active profile's button GPIO. |
+| I2C adapter | `ArduinoWireBus` already accepted `TwoWire`, SDA/SCL GPIOs, clock, and timeout, but lived under `board/n16r8` and in the N16R8 namespace. | It now lives under `board/common`, in the common board namespace. Board profiles supply GPIOs; `peripheral_config.hpp` owns the shared ADS1115 address, bus rate, and timeout. |
+| Display adapter | `display/lvgl_gc9a01.cpp` contained the shared LVGL pages and LovyanGFX panel setup, but imported N16R8 constants directly for SPI pins and display dimensions. | The shared display adapter receives a `Gc9a01Pins` value. The 240 by 240 panel geometry and page rendering remain in the display layer. |
+| Zero storage | `PreferencesZeroStore` uses the ESP32 Arduino Preferences API; no N16R8 GPIO is involved. | It remains shared. Each board's flash/NVS is separate, so the XIAO has its own zero record. |
+| PlatformIO targets | `n16r8` is the live build, `n16r8_demo` is the synthetic comparison, `n16r8_adc` is a focused electrical diagnostic, and `native` runs host tests. | Phase 1 adds the N16R8 target macro to the live environment and keeps the diagnostic tied directly to N16R8. Phase 2 will add only the live XIAO target; no XIAO synthetic target is planned. |
 
-The current `main.cpp` and `lvgl_gc9a01.cpp` contain direct references to
-`ls_pcv::board::n16r8` outside the N16R8 board-profile files. A maintainable multi-board design
-should make the active board selection visible at one compile-time composition/configuration seam
-and keep application, pressure, page, and gesture behavior board-neutral. It should not scatter
-per-board `#if` branches through gauge-core, the measurement path, or LVGL page logic.
+Before Phase 1, `main.cpp` and `lvgl_gc9a01.cpp` contained direct N16R8 references outside the
+board profile. Phase 1 moved live composition to one compile-time profile seam and removed the
+display and shared acquisition adapters' dependency on the N16R8 profile. The remaining N16R8
+references belong to the target selector, its GPIO map, and the intentionally N16R8-only ADC
+diagnostic. Application, pressure, page, and gesture behavior remain board-neutral without
+per-board conditionals scattered through `gauge-core`, measurement logic, or LVGL page code.
 
 ## PlatformIO and board support
 
@@ -70,8 +72,9 @@ board-specific values.
 
 ## Board mapping and peripheral compatibility
 
-The current XIAO candidate crosswalk maps the functions as follows. These are design assignments
-from P02/W01/L04, not proof that the physical adapter is oriented or wired correctly:
+The XIAO crosswalk maps these functions. M03 adopted this mapping in the firmware profile and
+exercised the assembled XIAO carrier; the table remains a design map, not a complete continuity
+record for every carrier connection:
 
 | Function | XIAO header alias | ESP32-S3 GPIO | Evidence/source |
 | --- | --- | ---: | --- |
@@ -86,15 +89,16 @@ from P02/W01/L04, not proof that the physical adapter is oriented or wired corre
 
 The Seeed pinout names these pins by board aliases and GPIO numbers. Firmware GPIO APIs require the
 GPIO number; the alias (for example, D4) is not interchangeable with its GPIO number. W01 and the
-crosswalk remain the assignment authority. Any wiring-audit correction must be reconciled before
-the XIAO profile is used for powered tests.
+crosswalk remain the assignment authority. M03 bench operation confirms the selected profile
+works for the tested carrier configuration; the broader pin-by-pin wiring audit remains separate.
 
 The N16R8 already runs the same ESP32-S3 family, Arduino core, LVGL 9.2.2, and LovyanGFX 1.2.35.
 The project uses SPI for the GC9A01 and an explicit-pin Arduino `Wire` bus for the ADS1115. The
 selected XIAO profile is also ESP32-S3/Arduino, and the adapters accept configurable pins. No
 published incompatibility was found that requires a separate display or measurement codebase.
-Successful XIAO compilation and physical operation are still unverified and remain acceptance
-checks; shared SoC family alone does not prove identical board wiring or behavior.
+At the time of this research, successful XIAO compilation and physical operation were pending.
+Implementation and bench results are recorded in the M03 task file; shared SoC family alone does
+not prove identical board wiring or behavior.
 
 ## USB diagnostics and device-local storage
 

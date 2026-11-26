@@ -175,6 +175,12 @@ struct MeasurementSnapshot {
   std::uint32_t zeroReferenceMicrovolts = 0;
   /// Last capture rejection reason; meaningful when zeroReference is rejected.
   ZeroCaptureStatus zeroCaptureStatus = ZeroCaptureStatus::kInvalidCriteria;
+  /// Completed capture window bounds, retained for diagnosing rejected zeros.
+  bool hasZeroCaptureWindow = false;
+  std::uint32_t zeroCaptureMinimumMicrovolts = 0;
+  std::uint32_t zeroCaptureMaximumMicrovolts = 0;
+  std::uint32_t zeroCapturePeakToPeakMicrovolts = 0;
+  std::uint32_t zeroCaptureMaximumAllowedPeakToPeakMicrovolts = 0;
 };
 
 /// Measurement snapshot plus page and visual range needed by the current UI.

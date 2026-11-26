@@ -2,7 +2,7 @@
 
 L04 translates [W01's electrical connections](../README.md) into a solder plan for the reported 27-column by 22-row carrier. It shows where module terminals meet the board, where to place the filter and button, and how to route colored wires between the solder pads. Start with the [illustrated solder plan](solder-plan.md) and [coordinate map](coordinate-map.md).
 
-**Document state: Draft; connectivity and rendering reviewed.** The development protoboard was reported physically assembled on 2026-10-22. The exact as-built differences from L04 and electrical bring-up results have not yet been recorded. L04's module coordinates are reported physical positions; its bus strips, R1/C1, button placement and routing remain the documented plan until reconciled with the build. Firmware and measured operation remain pending.
+**Document state: Draft; connectivity and rendering reviewed.** The development protoboard was reported physically assembled on 2026-10-22. M03 records USB-powered XIAO live operation and initial rail measurements on the shared carrier. The complete as-built differences from L04, pin-by-pin crosswalk, and rail/load characterization have not been reconciled. L04's module coordinates are reported physical positions; its bus strips, R1/C1, button placement and routing remain the documented plan except where separately confirmed in M03. Vehicle use remains unverified.
 
 ## Views and orientation
 
@@ -16,7 +16,7 @@ All coordinates use the **printed solder-side labels**: A at the right, A2 (the 
 | Ground and power | [SVG](generated/board-ground-power.svg) | [PNG](generated/board-ground-power.png) |
 | I2C and display signals | [SVG](generated/board-digital.svg) | [PNG](generated/board-digital.png) |
 | Sensor, filter and button, with related supplies/returns | [SVG](generated/board-sensor-button.svg) | [PNG](generated/board-sensor-button.png) |
-| Proposed XIAO controller socket add-on | [SVG](generated/xiao-controller-addon.svg) | [PNG](generated/xiao-controller-addon.png) |
+| XIAO controller socket add-on | [SVG](generated/xiao-controller-addon.svg) | [PNG](generated/xiao-controller-addon.png) |
 
 Hover the colored wires in any of the five SVGs for their IDs, endpoints, coordinates and functions. The four baseline PNGs are 2850 x 2115 pixels; the XIAO add-on preview is generated from its SVG canvas. PNGs are static previews and do not retain hover behavior. The illustrated N16R8 solder plan embeds each sectional image beside its relevant instructions.
 
@@ -29,7 +29,7 @@ The FTP sensor remains off-board. Its 5 V landing pad is 18/D; the earlier priva
 - [W01 YAML](../bench-harness.yml) owns electrical connections and colors. The L04 buses/landing pads subdivide those nets without creating a competing circuit design.
 - [generate-plan.py](generate-plan.py) owns L04 physical terminal coordinates, proposed placements and the wire schedule. It generates `solder-plan.md` and `coordinate-map.md` and checks their nets/colors against W01.
 - [render-board.py](render-board.py) owns suggested route bends and styling, deriving wire endpoints from the plan. It generates the four N16R8 baseline SVGs.
-- [xiao-controller-addon.yml](xiao-controller-addon.yml) owns the alternate controller's solder-side carrier socket coordinates, GPIO crosswalk and W01 wire colors; [generate-xiao-addon.py](generate-xiao-addon.py) generates its connection map and SVG. The two controller plans are additive and kept distinct. The XIAO pin labels are mapped to the existing sockets and wires, including GND at 20/S; reorient the XIAO headers to match this map while leaving carrier wiring unchanged. The SVG follows the L04 overview convention with row/column labels on both edges, a labeled XIAO body/header projection, and a faint N16R8 footprint for context.
+- [xiao-controller-addon.yml](xiao-controller-addon.yml) owns the alternate controller's solder-side carrier socket coordinates, GPIO crosswalk and W01 wire colors; [generate-xiao-addon.py](generate-xiao-addon.py) generates its connection map and SVG. The two controller mappings are additive and kept distinct. The documented XIAO orientation maps its labeled pins to the existing sockets and wires, including GND at 20/S; M03 exercised the XIAO in this arrangement. The SVG follows the L04 overview convention with row/column labels on both edges, a labeled XIAO body/header projection, and a faint N16R8 footprint for context.
 - [export-png.mjs](export-png.mjs) rasterizes the five local SVGs and records SHA-256 fingerprints in [png-generation.json](generated/png-generation.json).
 - [check-layout.py](check-layout.py) checks current sources against committed documents/SVGs, the proposed XIAO pads against existing L04 terminal coordinates, route-to-pad separation and PNG provenance without modifying files. The repository validator runs the source freshness check automatically.
 
@@ -74,9 +74,9 @@ Rendering was exercised with Python 3.12, Node 24 and Puppeteer 25.12. Runtime v
 
 ## Alternate XIAO controller footprint
 
-The existing L04 diagrams and solder plan remain the N16R8 baseline. The additive [XIAO controller socket add-on](xiao-controller-addon.md) documents two separate removable socket strips inside the N16R8 header footprint and their cross-connections to the existing J1 socket contacts. The carrier wiring is reported soldered and continuity-checked. The crosswalk maps XIAO labels to the carrier as wired; the XIAO headers are to be reoriented to match it, without moving carrier wires. After that rework, verify labeled pin positions, USB access, component clearance, continuity and unloaded rails before use. Install only one controller at a time.
+The existing L04 diagrams and solder plan remain the N16R8 baseline. The additive [XIAO controller socket add-on](xiao-controller-addon.md) documents two separate removable socket strips inside the N16R8 header footprint and their cross-connections to the existing J1 socket contacts. The carrier assembly is reported soldered and continuity-checked. The documented XIAO orientation maps its labels to the carrier as wired, without moving carrier wire endpoints; M03 records successful live operation in this configuration. Install only one controller at a time. If assembling or repairing the adapter, verify labeled pin positions, USB access, component clearance, continuity and unloaded rails before use.
 
-The add-on's [YAML source](xiao-controller-addon.yml) generates its coordinate/crosswalk page and connection SVG with `python hardware/wiring/bench/protoboard/generate-xiao-addon.py`. Its non-mutating checks run as part of `tools/check-repository.py`. The footprint is a schematic placement projection, not measured body clearance or proof that the XIAO header rework is complete.
+The add-on's [YAML source](xiao-controller-addon.yml) generates its coordinate/crosswalk page and connection SVG with `python hardware/wiring/bench/protoboard/generate-xiao-addon.py`. Its non-mutating checks run as part of `tools/check-repository.py`. The footprint is a schematic placement projection, not measured body clearance; the M03 functional checks do not replace a broader pin-by-pin carrier audit.
 
 ## Relationship to other views
 

@@ -1,5 +1,7 @@
 #include "ads1115_pressure_source.hpp"
 
+#include <limits>
+
 namespace ls_pcv {
 namespace measurement {
 namespace {
@@ -12,9 +14,11 @@ namespace {
 // input range and must not be silently converted into plausible voltages.
 constexpr std::int16_t kSingleEndedZeroOffsetToleranceCodes = 1;
 
-/// The bench showed one-code within-session variation and at most six codes
-/// between the two atmospheric sessions (about 1.125 mV). A 2 mV peak-to-peak
-/// allowance leaves modest headroom while rejecting a changing pressure.
+/// XIAO atmospheric captures on 2026-11-25 varied by 3.75 mV and 6.00 mV
+/// peak-to-peak. An 8 mV allowance gives 2 mV of margin over the larger
+/// observed window while remaining below one 0.1 inH2O display step under the
+/// provisional family slope. Verify that an intentional pressure change is
+/// still rejected before treating this prototype limit as settled.
 /// The 1.3-1.7 V plausibility interval comes from the documented family
 /// atmospheric-output range. Sixty-four consecutive conversions bound capture
 /// work and average the observed single-code quantization variation.
@@ -22,7 +26,7 @@ gauge_core::ZeroCaptureCriteria zeroCaptureCriteria() {
   gauge_core::ZeroCaptureCriteria criteria;
   criteria.minimumVoltageMicrovolts = 1300000;
   criteria.maximumVoltageMicrovolts = 1700000;
-  criteria.maximumPeakToPeakMicrovolts = 2000;
+  criteria.maximumPeakToPeakMicrovolts = 8000;
   criteria.minimumSampleCount = 64;
   return criteria;
 }
@@ -157,6 +161,13 @@ gauge_core::MeasurementSnapshot Ads1115PressureSource::snapshot() const {
   result.zeroCaptureSamples = static_cast<std::uint8_t>(zeroSampleCount_);
   result.zeroReferenceMicrovolts = zeroManager_.activeZeroMicrovolts();
   result.zeroCaptureStatus = zeroManager_.lastCaptureStatus();
+  result.hasZeroCaptureWindow = hasZeroCaptureWindow_;
+  result.zeroCaptureMinimumMicrovolts = zeroCaptureMinimumMicrovolts_;
+  result.zeroCaptureMaximumMicrovolts = zeroCaptureMaximumMicrovolts_;
+  result.zeroCapturePeakToPeakMicrovolts = hasZeroCaptureWindow_
+      ? zeroCaptureMaximumMicrovolts_ - zeroCaptureMinimumMicrovolts_ : 0;
+  result.zeroCaptureMaximumAllowedPeakToPeakMicrovolts =
+      zeroCaptureCriteria().maximumPeakToPeakMicrovolts;
   return result;
 }
 
@@ -168,6 +179,9 @@ bool Ads1115PressureSource::beginZeroCapture() {
     return false;
   }
   zeroSampleCount_ = 0;
+  zeroCaptureMinimumMicrovolts_ = std::numeric_limits<std::uint32_t>::max();
+  zeroCaptureMaximumMicrovolts_ = 0;
+  hasZeroCaptureWindow_ = false;
   zeroCaptureActive_ = true;
   zeroManager_.beginCapture();
   return true;
@@ -282,9 +296,18 @@ bool Ads1115PressureSource::collectZeroSample(std::uint32_t voltageMicrovolts) {
   if (!zeroCaptureActive_) return false;
   if (zeroSampleCount_ < zeroSamples_.size()) {
     zeroSamples_[zeroSampleCount_++] = voltageMicrovolts;
+    if (voltageMicrovolts < zeroCaptureMinimumMicrovolts_) {
+      zeroCaptureMinimumMicrovolts_ = voltageMicrovolts;
+    }
+    if (voltageMicrovolts > zeroCaptureMaximumMicrovolts_) {
+      zeroCaptureMaximumMicrovolts_ = voltageMicrovolts;
+    }
   }
   if (zeroSampleCount_ < zeroManager_.requiredSampleCount()) return false;
 
+  // Preserve the full window summary after completion so the application can
+  // explain a stability rejection without logging from the acquisition task.
+  hasZeroCaptureWindow_ = true;
   (void)zeroManager_.finishCapture(
       zeroSamples_.data(), zeroSampleCount_, *zeroStore_);
   zeroCaptureActive_ = false;

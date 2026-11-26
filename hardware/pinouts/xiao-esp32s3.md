@@ -1,6 +1,6 @@
 # XIAO ESP32-S3 interface
 
-P02 documents the standard Seeed Studio XIAO ESP32-S3 intended for the finished gauge and a matching bench build. Pin functions below use manufacturer references; the received boards and their revisions still need physical verification. This is an interface reference, with project wiring assignments kept separate.
+P02 documents the standard Seeed Studio XIAO ESP32-S3 selected for the finished gauge and exercised in the matching bench build. Pin functions use manufacturer references; the received board's exact revision remains unidentified. The active project GPIO assignment is recorded here and in the L04 crosswalk, with W01 retaining authority for bench connectivity.
 
 ## Scope and identity
 
@@ -30,28 +30,28 @@ The bus labels identify the manufacturer's conventional assignments. Firmware an
 
 | Interface | Board alias / GPIO | Direction at controller | Project use |
 | --- | --- | --- | --- |
-| I2C data | D4 / GPIO5 | Bidirectional | Candidate translator low-side SDA; proposed crosswalk |
-| I2C clock | D5 / GPIO6 | Output with bus input sensing | Candidate translator low-side SCL; proposed crosswalk |
-| SPI clock | D8 / GPIO7 | Output | Candidate GC9A01 clock; proposed crosswalk |
-| SPI transmit | D10 / GPIO9 | Output | Candidate GC9A01 data/MOSI; proposed crosswalk |
-| SPI receive | D9 / GPIO8 | Input when used as MISO | Selected display has no established MISO signal; candidate crosswalk uses this GPIO as display CS |
-| UART transmit | D6 / GPIO43 | Output | Preserved for console/debug use in the candidate crosswalk |
-| UART receive | D7 / GPIO44 | Input | Preserved for console/debug use in the candidate crosswalk |
-| Display CS | D9 / GPIO8 | Output | Candidate crosswalk |
-| Display DC | D0 / GPIO1 | Output | Candidate crosswalk |
-| Display reset | D1 / GPIO2 | Output | Candidate crosswalk |
-| Multifunction button | D3 / GPIO4 | Input | Candidate crosswalk; one button selected |
+| I2C data | D4 / GPIO5 | Bidirectional | Active profile: translator low-side SDA; L04 crosswalk |
+| I2C clock | D5 / GPIO6 | Output with bus input sensing | Active profile: translator low-side SCL; L04 crosswalk |
+| SPI clock | D8 / GPIO7 | Output | Active profile: GC9A01 clock; L04 crosswalk |
+| SPI transmit | D10 / GPIO9 | Output | Active profile: GC9A01 data/MOSI; L04 crosswalk |
+| SPI receive | D9 / GPIO8 | Input when used as MISO | Selected display has no established MISO signal; active profile uses this GPIO as display CS |
+| UART transmit | D6 / GPIO43 | Output | Unassigned to gauge peripherals; available for UART use |
+| UART receive | D7 / GPIO44 | Input | Unassigned to gauge peripherals; available for UART use |
+| Display CS | D9 / GPIO8 | Output | Active profile; L04 crosswalk |
+| Display DC | D0 / GPIO1 | Output | Active profile; L04 crosswalk |
+| Display reset | D1 / GPIO2 | Output | Active profile; L04 crosswalk |
+| Multifunction button | D3 / GPIO4 | Input | Active profile; one button selected |
 | ADS1115 ready indication | Unassigned | Input | Optional; polling remains the W01 proposal |
 
 GPIO interfaces use the project's 3.3 V logic domain. The ADS1115 and sensor share 5 V; a bidirectional I2C translator connects the ADC to this board. The FTP analog signal goes through conditioning and the ADS1115, not directly to a XIAO ADC pin. See the [measurement chain](../architecture/measurement-system.md).
 
-A preliminary pin budget is useful before the harness: two I2C lines plus five display lines (clock, data, CS, DC, reset) consume seven of the eleven edge GPIOs. The selected single multifunction button brings that to eight. A proposed allocation is shown in the [XIAO controller socket add-on](../wiring/bench/protoboard/xiao-controller-addon.md): D0/D1/D3/D4/D5/D8/D9/D10, leaving D2 unused and D6/D7 available for UART. That leaves no spare edge GPIO for optional ADC-ready or separate dimming. This is still a candidate pending Q14 and physical board/harness checks; it is not a firmware pin configuration.
+A preliminary pin budget is useful before the harness: two I2C lines plus five display lines (clock, data, CS, DC, reset) consume seven of the eleven edge GPIOs. The selected single multifunction button brings that to eight. The active allocation is documented in the [XIAO controller socket add-on](../wiring/bench/protoboard/xiao-controller-addon.md) and implemented in `firmware/src/board/xiao/board_config.hpp`: D0/D1/D3/D4/D5/D8/D9/D10, leaving D2 unused and D6/D7 available for UART. This leaves no spare edge GPIO for optional ADC-ready or separate dimming. M03 exercised the mapping on the bench; it does not constitute a full pin-by-pin carrier audit.
 
 ## Power interfaces
 
 | Label / interface | Function | Project decision and remaining check |
 | --- | --- | --- |
-| USB-C | Programming/data and 5 V power | Identify the intended bench mode and power interaction |
+| USB-C | Programming/data and 5 V power | Selected source for the M03 bench build; alternate-source behavior remains unresolved |
 | 5V / VBUS | USB-linked rail; external-input use has conditions | Resolve isolation/backfeed design before using the converter with a USB host |
 | 3V3 | Regulated supply output | Selected source for I2C translator low side and compatible peripherals; establish actual current margin |
 | GND | Supply and signal return | Verify physical return arrangement with the harness |
@@ -75,7 +75,7 @@ The schematic also connects the edge VBUS pin and USB VBUS to the same net; its 
 
 The schematic linked under Seeed's standard-board resources has inconsistent identifiers: the URL names v1.4, the title block says **XIAO ESP32-S3-Sense, V1.3, 2026-02-10**, and the root filename references V1.5. Its four-page document was visually inspected, including the edge mapping, USB and regulator paths. This is reference evidence, not a determination of the purchased PCB revision. Retain these identifiers when comparing a physical board or a replacement reference.
 
-Before final wiring:
+Before using a different board revision or changing the carrier wiring:
 
 1. Compare the received board's front/back markings and edge labels with this map; identify the standard-board revision and matching schematic.
 2. Confirm ground, 5V/VBUS and 3V3 paths, then measure rails in the chosen power mode before attaching peripherals.
@@ -83,4 +83,4 @@ Before final wiring:
 4. Select GPIOs after resolving UART/debug needs, button count, display controls and optional ADC-ready signaling.
 5. Check the chosen firmware board definition's D aliases against explicit GPIOs, then record the mapping in the harness and [firmware configuration](../../firmware/README.md).
 
-No physical continuity, power or functional tests are recorded yet. Wiring destinations belong in the [harness documentation](../wiring/README.md); procurement remains in the [BOM](../bom/parts.md).
+M03 records USB-powered rail spot checks, display/button and live sensor operation, and per-device zero persistence. The tests do not identify the received PCB revision, establish regulator current margin, or close the broader pin-by-pin wiring audit. Wiring destinations belong in the [harness documentation](../wiring/README.md); procurement remains in the [BOM](../bom/parts.md).

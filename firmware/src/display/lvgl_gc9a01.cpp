@@ -3,7 +3,6 @@
 #include <Arduino.h>
 #include <cstdio>
 
-#include "board/n16r8/board_config.hpp"
 #include "gauge_core/zero_reference_capture.hpp"
 
 namespace ls_pcv {
@@ -24,6 +23,8 @@ constexpr std::uint32_t kTrendLine = 0x38BDF8;
 constexpr std::uint32_t kNeedleAnimationMs = 180;
 constexpr std::uint32_t kGaugeNeedleLength = 90;
 constexpr std::uint32_t kScaleAngleRange = 270;
+constexpr std::int32_t kStatusPanelWidth = 94;
+constexpr std::int32_t kOutOfRangeStatusPanelWidth = 124;
 
 /// LVGL needs a monotonic millisecond clock for animations and timer scheduling.
 /// Arduino's millis() supplies that clock and wraps using unsigned arithmetic.
@@ -141,36 +142,36 @@ lv_obj_t* createCenteredLabel(lv_obj_t* parent, const char* text,
 
 }  // namespace
 
-/// LovyanGFX panel using the W01 GPIO assignment, not library default pins.
+/// LovyanGFX panel using the selected board's GPIO assignment, not library defaults.
 class LvglGc9a01::Panel : public lgfx::LGFX_Device {
  public:
-  /// Configure the SPI bus and GC9A01 panel from the N16R8 W01 pin aliases.
+  /// Configure the SPI bus and GC9A01 panel from the active profile's GPIOs.
   /// LovyanGFX separates bus pins (clock/data/DC) from panel pins (CS/reset),
   /// then owns the low-level commands and pixel transfers for LVGL.
-  Panel() {
+  explicit Panel(const Gc9a01Pins& pins) {
     auto busConfig = bus_.config();
     busConfig.spi_host = SPI2_HOST;
     busConfig.spi_mode = 0;
-    // These write/read rates and SPI mode come from the physical N16R8/GC9A01
-    // proof. The module is configured write-only below, so no MISO GPIO is used.
+    // These write/read rates and SPI mode come from the physical GC9A01 proof.
+    // The module is write-only here, so no MISO GPIO is used.
     busConfig.freq_write = 20000000;
     busConfig.freq_read = 10000000;
     busConfig.spi_3wire = false;
     busConfig.use_lock = true;
     busConfig.dma_channel = SPI_DMA_CH_AUTO;
-    busConfig.pin_sclk = ls_pcv::board::n16r8::kDisplayClockPin;
-    busConfig.pin_mosi = ls_pcv::board::n16r8::kDisplayMosiPin;
+    busConfig.pin_sclk = pins.clock;
+    busConfig.pin_mosi = pins.mosi;
     busConfig.pin_miso = -1;
-    busConfig.pin_dc = ls_pcv::board::n16r8::kDisplayDcPin;
+    busConfig.pin_dc = pins.dataCommand;
     bus_.config(busConfig);
     panel_.setBus(&bus_);
 
     auto panelConfig = panel_.config();
-    panelConfig.pin_cs = ls_pcv::board::n16r8::kDisplayChipSelectPin;
-    panelConfig.pin_rst = ls_pcv::board::n16r8::kDisplayResetPin;
+    panelConfig.pin_cs = pins.chipSelect;
+    panelConfig.pin_rst = pins.reset;
     panelConfig.pin_busy = -1;
-    panelConfig.panel_width = ls_pcv::board::n16r8::kDisplayWidth;
-    panelConfig.panel_height = ls_pcv::board::n16r8::kDisplayHeight;
+    panelConfig.panel_width = kPanelWidth;
+    panelConfig.panel_height = kPanelHeight;
     panelConfig.offset_x = 0;
     panelConfig.offset_y = 0;
     panelConfig.offset_rotation = 0;
@@ -210,7 +211,7 @@ void flushToPanel(lv_display_t* display, const lv_area_t* area,
 /// This method returns failure rather than waiting for a USB console or retrying
 /// forever; the caller can keep the rest of firmware running without a display.
 bool LvglGc9a01::begin(const gauge_core::DemoBandConfig& bands,
-                       bool includeSettings) {
+                       bool includeSettings, const Gc9a01Pins& pins) {
   if (ready_) return true;
   if (!bands.isValid()) return false;
   settingsEnabled_ = includeSettings;
@@ -221,7 +222,7 @@ bool LvglGc9a01::begin(const gauge_core::DemoBandConfig& bands,
   bands_ = bands;
 
   // Keep the large panel object off the task stack. Its lifetime is the adapter's.
-  panel_ = new (std::nothrow) Panel();
+  panel_ = new (std::nothrow) Panel(pins);
   if (panel_ == nullptr || !panel_->init()) {
     delete panel_;
     panel_ = nullptr;
@@ -236,8 +237,7 @@ bool LvglGc9a01::begin(const gauge_core::DemoBandConfig& bands,
   activePanel = panel_;
   lv_init();
   lv_tick_set_cb(lvglTick);
-  lvDisplay_ = lv_display_create(ls_pcv::board::n16r8::kDisplayWidth,
-                                 ls_pcv::board::n16r8::kDisplayHeight);
+  lvDisplay_ = lv_display_create(kPanelWidth, kPanelHeight);
   if (lvDisplay_ == nullptr) return false;
   lv_display_set_color_format(lvDisplay_, LV_COLOR_FORMAT_RGB565);
   lv_display_set_flush_cb(lvDisplay_, flushToPanel);
@@ -334,7 +334,7 @@ void LvglGc9a01::createPages() {
   unitLabel_ = createCenteredLabel(gaugePage_, "inH2O", &lv_font_montserrat_14,
                                    kMuted, 16);
   statusPanel_ = lv_obj_create(gaugePage_);
-  lv_obj_set_size(statusPanel_, 94, 25);
+  lv_obj_set_size(statusPanel_, kStatusPanelWidth, 25);
   lv_obj_align(statusPanel_, LV_ALIGN_CENTER, 0, 55);
   lv_obj_set_style_radius(statusPanel_, LV_RADIUS_CIRCLE, LV_PART_MAIN);
   lv_obj_set_style_border_width(statusPanel_, 0, LV_PART_MAIN);
@@ -526,6 +526,12 @@ void LvglGc9a01::updateGauge(const gauge_core::GaugeDisplaySnapshot& snapshot) {
     lv_obj_add_flag(needle_, LV_OBJ_FLAG_HIDDEN);
     lv_label_set_text(valueLabel_, "--.-");
     lv_label_set_text(statusLabel_, qualityLabel(snapshot.quality));
+    // The complete "OUT OF RANGE" fault label is longer than the normal band
+    // labels. Expand this capsule only for that state instead of abbreviating
+    // the message or enabling another font size for every display page.
+    lv_obj_set_width(statusPanel_,
+        snapshot.quality == gauge_core::MeasurementQuality::kOutOfDomain
+            ? kOutOfRangeStatusPanelWidth : kStatusPanelWidth);
     lv_obj_set_style_bg_color(valuePanel_, lv_color_hex(0x26313B), LV_PART_MAIN);
     lv_obj_set_style_text_color(valueLabel_, lv_color_hex(kWhite), LV_PART_MAIN);
     lv_obj_set_style_text_color(unitLabel_, lv_color_hex(kMuted), LV_PART_MAIN);
@@ -534,6 +540,7 @@ void LvglGc9a01::updateGauge(const gauge_core::GaugeDisplaySnapshot& snapshot) {
     return;
   }
   lv_obj_clear_flag(needle_, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_width(statusPanel_, kStatusPanelWidth);
   animateNeedleTo(snapshot.pressure);
   char formatted[16];
   std::snprintf(formatted, sizeof(formatted), "%+.1f",

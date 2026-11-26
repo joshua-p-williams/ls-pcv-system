@@ -1,13 +1,13 @@
 # Additive XIAO controller socket crosswalk for the W01 N16R8 carrier.
 # Coordinates use the carrier's printed solder-side labels. Carrier sockets and
-# wire routes are soldered; reorient the XIAO headers so its labeled contacts
-# match these sockets rather than changing the carrier wiring.
+# The XIAO header orientation and carrier socket mapping below are the active
+# bench configuration; preserve the carrier wire endpoints when revising it.
 schema_version: 1
 carrier:
   rows: 22
   columns: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, A2]
   orientation: "Solder side; A at right, A2 at left; row 22 is the USB end"
-  xiao_orientation: "Component side remains clear of the carrier and USB-C faces row 22; reorient headers so labeled contacts match the listed carrier sockets; GND is at 20 / S"
+  xiao_orientation: "Component side remains clear of the carrier and USB-C faces row 22; labeled contacts match the listed carrier sockets; GND is at 20 / S"
   socket_columns: { view_left: Y, view_right: S }
   socket_rows: [15, 16, 17, 18, 19, 20, 21]
   source: "Seeed Studio XIAO ESP32-S3 DIP footprint; 2.54 mm row pitch and 15.24 mm header separation"

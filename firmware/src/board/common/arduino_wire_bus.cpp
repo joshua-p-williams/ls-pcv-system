@@ -2,7 +2,7 @@
 
 namespace ls_pcv {
 namespace board {
-namespace n16r8 {
+namespace common {
 
 /// Store this board's documented I2C configuration; Wire starts on begin().
 ArduinoWireBus::ArduinoWireBus(TwoWire& wire, int sdaPin, int sclPin,
@@ -78,6 +78,6 @@ measurement::I2cTransactionResult ArduinoWireBus::mapWireStatus(
   return measurement::I2cTransactionResult::kWriteFailure;
 }
 
-}  // namespace n16r8
+}  // namespace common
 }  // namespace board
 }  // namespace ls_pcv

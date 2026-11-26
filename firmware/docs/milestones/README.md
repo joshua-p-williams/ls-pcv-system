@@ -78,7 +78,7 @@ button, live pressure path, zero workflow, and per-device persistence. The
 The [feature definition](../features/M03-xiao-firmware-parity/feature.md),
 [research](../features/M03-xiao-firmware-parity/research.md), and
 [architecture](../features/M03-xiao-firmware-parity/architecture.md) are approved. The
-[plan](../features/M03-xiao-firmware-parity/plan.md) is approved. The [tasks](../features/M03-xiao-firmware-parity/tasks.md) are drafted for review; implementation has not started.
+[plan](../features/M03-xiao-firmware-parity/plan.md) and [tasks](../features/M03-xiao-firmware-parity/tasks.md) are approved. M03 is complete for its defined scope: the shared live application runs through explicit N16R8/XIAO profiles; both targets and the retained N16R8 demo/ADC environments build; and the Windows native suite passes 40/40 tests. Bench checks exercised the XIAO display, button, live pressure path, four pages, settings zero workflow and XIAO-local persistence, with N16R8 regression checks recorded in the task file. Pressure comparison, rail readings and unverified limits are stated with their evidence constraints there. Native Linux verification, XIAO regulator margin, exact PCB revision, vehicle operation and the broader wiring audit remain outside this milestone.
 
 **Why next:** M02 established the live sensor-to-display path on the N16R8. The XIAO is the selected
 finished-gauge controller, so bringing the same behavior to it is the next step toward using the

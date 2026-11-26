@@ -8,9 +8,10 @@ zero-storage implementation, and display pages. Board-specific behavior is restr
 profile and the small hardware configuration boundary.
 
 M03 uses the approved [feature](feature.md) and findings in [research](research.md). W01 remains
-the authority for electrical connectivity; the XIAO crosswalk supplies the candidate GPIO mapping.
-Neither a successful build nor this architecture proves that the physical carrier wiring is
-correct. Required orientation, connection, and rail checks remain part of bench bring-up.
+the authority for electrical connectivity; the XIAO crosswalk supplies the selected GPIO mapping.
+M03 records successful operation with that mapping and initial rail checks. Neither a successful
+build nor functional operation replaces a complete pin-by-pin carrier audit or regulator margin
+measurement.
 
 ## Design principles
 

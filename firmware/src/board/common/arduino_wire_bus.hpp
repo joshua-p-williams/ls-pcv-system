@@ -7,7 +7,7 @@
 
 namespace ls_pcv {
 namespace board {
-namespace n16r8 {
+namespace common {
 
 /// Arduino Wire adapter for the small project-owned register interface.
 ///
@@ -39,6 +39,6 @@ class ArduinoWireBus final : public measurement::I2cRegisterBus {
   bool started_ = false;
 };
 
-}  // namespace n16r8
+}  // namespace common
 }  // namespace board
 }  // namespace ls_pcv
