@@ -40,4 +40,10 @@ venv/
 /firmware/out/
 /firmware/.pio/
 
+# KiCad local state (keep schematics, project files, libraries, and exports trackable)
+hardware/schematics/**/.history/
+hardware/schematics/**/*.kicad_prl
+hardware/schematics/**/*.kicad_pro.lck
+hardware/schematics/**/*.kicad_sch.lck
+
 # Do not globally ignore FCStd, STL, STEP, CSV, LOG, BIN, or images.
