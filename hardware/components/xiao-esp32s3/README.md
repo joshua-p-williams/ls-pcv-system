@@ -20,6 +20,14 @@ Purchased item: standard **Seeed Studio XIAO ESP32-S3**, [Amazon B0DJ6NQFKX](htt
 
 The [original electronics import record](../gauge-electronics/README.md#import-record---2026-10-06) describes the image's provenance. It does not identify the received board revision. Sense expansion hardware and the Plus variant are outside this selection. P02 links applicable manufacturer references.
 
+### Mechanical fit for a carrier PCB
+
+Seeed's [XIAO ESP32-S3 Series datasheet](https://files.seeedstudio.com/wiki/XIAO/Seeed_Studio_XIAO_ESP32-S3_Series_Datasheet-26.11.3.pdf) gives a nominal **21.0 x 17.8 mm** standard-board outline and **2.54 mm** standard edge-pad pitch. Its mechanical table specifies header-hole row spacing as **15.24 mm at the inner five pin pairs and 15.44 mm at the two end pairs** for the Standard/Sense V1.5 design. The publicly published [XIAO ESP32-S3 DIP KiCad footprint](https://raw.githubusercontent.com/Seeed-Studio/OPL_Kicad_Library/master/Seeed%20Studio%20XIAO%20Series%20Library/XIAO-ESP32-S3-DIP.kicad_mod) instead places its through-hole rows at a uniform **15.24 mm** separation.
+
+The gauge carrier will use the uniform **15.24 mm** socket-row spacing from the published DIP footprint. The existing L04 bench board uses that spacing, and the XIAO was installed and operated in those sockets during M03. This is the best fit basis for the chosen socketed construction; it does not identify the XIAO revision or establish that the published 15.44 mm end-row detail applies to every board. The caliper readings reported during this review were to 0.1 mm and could not distinguish the two published values.
+
+For the custom carrier, match the footprint to the actual standard XIAO revision and its socket/header arrangement. Check the matching manufacturer drawing or footprint against the received board before finalizing the seven pin-pair geometry. The existing L04 protoboard crosswalk records a working bench arrangement; it is not a substitute for this carrier-footprint check. See the [carrier footprint question](../../schematics/gauge-carrier/README.md#decisions-and-dimensions-needed).
+
 ## Power and interfaces
 
 The sensor and ADS1115 share 5 V; the controller's I2C signals remain 3.3 V through the bidirectional translator. The SPI display is a separate interface, and its module VCC is selected at 3.3 V; XIAO rail capacity remains a separate check. The FTP signal goes to the external ADC, not directly to a XIAO analog input.

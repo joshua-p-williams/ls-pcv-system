@@ -40,8 +40,13 @@ The housing will follow a compact electronics arrangement and attach to the
 fit a predetermined gauge container. Q32 records this direction; the exact
 outline, supports, button access and mount interface remain placement/enclosure
 work. The immediate inputs are board envelope/mount clearance (Q32) and
-module/button footprint geometry (Q33). The cable termination approach is selected
-under Q34; connector family and strain relief can be detailed with the enclosure. Use
+module/button footprint geometry (Q33). Initial XIAO/module header footprints
+and standard-library footprints for the resistor, capacitor, switch and sensor
+wire landing are now assigned in the schematic. Pad-to-net mappings were checked
+from the saved schematic; this does not verify package fit or fabrication readiness.
+Module outlines, display mounting coordinates, switch height and cable strain
+relief remain open. The cable termination approach is selected under Q34;
+connector family and strain relief can be detailed with the enclosure. Use
 published module drawings and existing assembly records first. These decisions
 affect placement and manufacturing, not the already-documented circuit.
 

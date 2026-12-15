@@ -18,7 +18,9 @@ Purchased item: **Hosyond 1.28-inch round GC9A01 TFT**, [Amazon B0DYP4J9XP](http
 
 ![Vendor GC9A01 display image](../../../media/reference/gauge-electronics/gc9a01-display.jpg)
 
-The notes describe a square PCB and approximately 32.4 mm active circular area. The supplied image instead shows a rounded PCB with a connector tab and mounting holes. Use the actual module's measured outline, mounting holes, connector clearance, and viewing area for enclosure design; the approximate active-area figure is not an enclosure dimension.
+The purchased listing specifies a **32.4 mm active area** and module dimensions of **45.5 mm (H) x 48 mm (V) x 11.5 mm (D)**. The listing image shows a rounded PCB with a connector tab and two mounting holes. Use the listing dimensions as the initial mechanical envelope; the pictured board shape and hole positions are not dimensioned in the source.
+
+The display operated in the assembled protoboard setup without reported fit problems. That is useful evidence for the selected module and system arrangement, but it does not specify the carrier PCB's hole coordinates or the seven-pin header pitch. Keep those details visible during footprint review and verify the proposed footprint against the module before ordering a carrier PCB.
 
 ![Vendor display pin reference](../../../media/reference/gauge-electronics/gc9a01-pin-definition.jpg)
 

@@ -986,7 +986,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Button_Switch_THT:SW_Tactile_Straight_KSA0Axx1LFTR"
 			(at 81.28 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -1145,7 +1145,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "GaugeCarrier:GC9A01_Display_Header_1x07_P2.54_Assumed"
 			(at 109.22 99.06 0)
 			(hide yes)
 			(show_name no)

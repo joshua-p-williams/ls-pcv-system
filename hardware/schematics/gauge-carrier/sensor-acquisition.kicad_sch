@@ -1390,7 +1390,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Capacitor_THT:C_Disc_D7.5mm_W2.5mm_P5.00mm"
 			(at 106.3752 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -1627,7 +1627,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
 			(at 95.25 67.818 90)
 			(hide yes)
 			(show_name no)
@@ -1787,7 +1787,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_Wire:SolderWire-0.75sqmm_1x03_P4.8mm_D1.25mm_OD2.3mm"
 			(at 68.58 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -2029,7 +2029,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "GaugeCarrier:ADS1115_Module_Header_1x10_P2.54_Assumed"
 			(at 130.81 60.96 0)
 			(hide yes)
 			(show_name no)

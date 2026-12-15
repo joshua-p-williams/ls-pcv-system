@@ -1072,16 +1072,6 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 105.41) (xy 140.97 105.41)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "58452ad1-28f3-4fbe-9f58-5f673fd37480")
-	)
-	(wire
-		(pts
 			(xy 168.91 95.25) (xy 168.91 97.79)
 		)
 		(stroke
@@ -1099,16 +1089,6 @@
 			(type default)
 		)
 		(uuid "5ed9dc4b-ddee-44db-9b41-61f444c4782f")
-	)
-	(wire
-		(pts
-			(xy 137.16 102.87) (xy 140.97 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6039546c-c5b8-4396-9b1a-c00cb01c1f3b")
 	)
 	(wire
 		(pts
@@ -1152,7 +1132,7 @@
 	)
 	(hierarchical_label "I2C_SDA_LV"
 		(shape input)
-		(at 137.16 102.87 180)
+		(at 140.97 102.87 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1196,7 +1176,7 @@
 	)
 	(hierarchical_label "I2C_SCL_LV"
 		(shape input)
-		(at 137.16 105.41 180)
+		(at 140.97 105.41 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1744,7 +1724,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "GaugeCarrier:XIAO_ESP32-S3_Socket_2x07_2.54mm_15.24mm"
 			(at 146.05 100.33 0)
 			(hide yes)
 			(show_name no)
