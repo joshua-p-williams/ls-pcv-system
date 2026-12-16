@@ -53,5 +53,7 @@ M01-M03 exercised this module at 3.3 V on both controller targets, including the
 live gauge, trend, extrema and settings pages. [P05](../../pinouts/gc9a01.md) records
 the working SPI/library settings and links the evidence. The first
 [custom carrier](../../schematics/gauge-carrier/README.md) retains this display,
-soldered on the front side. Module geometry, clearance behind the screen,
-mechanical support and access to the adjacent button still need to be defined.
+soldered on the front side through its seven-pin header. The carrier footprint
+represents that header only. Display mounting-hole use, housing support, and
+alignment of the active screen within the enclosure are deferred to enclosure
+design; the published module envelope remains a guide for PCB placement.

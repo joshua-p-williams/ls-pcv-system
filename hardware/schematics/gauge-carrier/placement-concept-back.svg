@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 820" role="img" aria-labelledby="title desc">
+  <title id="title">Gauge carrier rear-side placement concept</title>
+  <desc id="desc">A not-to-scale conceptual grouping of the XIAO sockets, ADC, I2C translator, RC filter, and sensor-wire termination on the back of the gauge carrier PCB, sharing the display's projected area where clearances allow.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #17212b; }
+      .title { font-size: 28px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #435466; }
+      .label { font-size: 17px; font-weight: 700; }
+      .small { font-size: 13px; }
+      .tiny { font-size: 11px; }
+      .board { fill: #eef4ef; stroke: #647d6d; stroke-width: 3; stroke-dasharray: 10 7; }
+      .module { fill: #ffffff; stroke: #405566; stroke-width: 2; rx: 10; }
+      .conn { fill: #f6f8fa; stroke: #34495e; stroke-width: 2; }
+      .passive { fill: #fff8df; stroke: #ac7d16; stroke-width: 2; rx: 7; }
+      .sensor { fill: #fff0e9; stroke: #b85b36; stroke-width: 2; rx: 8; }
+      .keepout { fill: #dce8f5; fill-opacity: .54; stroke: #6685a4; stroke-width: 2; stroke-dasharray: 8 6; rx: 18; }
+      .leader { fill: none; stroke: #64798d; stroke-width: 1.5; stroke-dasharray: 5 5; }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64798d"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="820" fill="#fbfcfd"/>
+  <text x="48" y="52" class="title">Gauge carrier — rear-side placement concept</text>
+  <text x="48" y="80" class="subtitle">Conceptual grouping only · not to scale · component bodies and clearances are not represented</text>
+
+  <!-- Dashed outline is only a visual grouping area, not a proposed board edge. -->
+  <rect x="180" y="125" width="810" height="570" rx="28" class="board"/>
+  <text x="198" y="154" class="small" fill="#526c5a">REAR OF PCB — LOOKING AT B.Cu SIDE</text>
+  <text x="816" y="154" class="tiny" fill="#526c5a">dashed boundary is not a board outline</text>
+
+  <!-- Display projection shows the potential compact placement zone on the opposite face. -->
+  <rect x="310" y="218" width="470" height="410" rx="22" class="keepout"/>
+  <text x="545" y="245" text-anchor="middle" class="small" font-weight="700">GC9A01 module projection on the front</text>
+  <text x="545" y="264" text-anchor="middle" class="tiny">Conceptual overlap zone — rear modules may fit here if header tails, solder, and bodies clear</text>
+
+  <!-- Controller near an accessible board edge; allow socket removal and USB access. -->
+  <rect x="430" y="280" width="230" height="84" class="module"/>
+  <text x="545" y="310" text-anchor="middle" class="label">J1 · XIAO socket pair</text>
+  <text x="545" y="334" text-anchor="middle" class="small">USB-C points to accessible edge</text>
+  <text x="545" y="352" text-anchor="middle" class="tiny">Preserve socket removal space</text>
+  <path d="M545 280 V180" class="leader" marker-end="url(#arrow)"/>
+  <text x="560" y="194" class="small">USB-C access edge</text>
+
+  <!-- Sensor entry and analog path share one side of the compact cluster. -->
+  <rect x="204" y="390" width="112" height="106" class="sensor"/>
+  <text x="260" y="417" text-anchor="middle" class="label">J4</text>
+  <text x="260" y="440" text-anchor="middle" class="small">FTP wires</text>
+  <text x="260" y="462" text-anchor="middle" class="tiny">GND · SIG · +5 V</text>
+  <path d="M204 443 H124" class="leader" marker-end="url(#arrow)"/>
+  <text x="52" y="433" class="small">Sensor cable</text>
+  <text x="52" y="452" class="small">entry / strain relief</text>
+  <text x="52" y="471" class="tiny">edge TBD with housing</text>
+
+  <rect x="330" y="405" width="116" height="58" class="passive"/>
+  <text x="388" y="430" text-anchor="middle" class="label">R1 · 470 Ω</text>
+  <text x="388" y="450" text-anchor="middle" class="tiny">series to ADC A0</text>
+  <rect x="330" y="480" width="116" height="58" class="passive"/>
+  <text x="388" y="505" text-anchor="middle" class="label">C1 · 1 µF</text>
+  <text x="388" y="525" text-anchor="middle" class="tiny">A0 to GND</text>
+
+  <rect x="330" y="555" width="210" height="62" class="module"/>
+  <text x="435" y="581" text-anchor="middle" class="label">J5 · ADS1115 module</text>
+  <text x="435" y="603" text-anchor="middle" class="tiny">Keep A0/filter connections close</text>
+
+  <!-- Translator near controller and ADC; module body boundary remains unknown. -->
+  <rect x="570" y="430" width="190" height="100" class="module"/>
+  <text x="665" y="459" text-anchor="middle" class="label">J6 · BSS138</text>
+  <text x="665" y="482" text-anchor="middle" class="small">I²C translator</text>
+  <text x="665" y="506" text-anchor="middle" class="tiny">LV toward J1 · HV toward J5</text>
+
+  <rect x="204" y="656" width="710" height="25" rx="5" fill="#e8edf2"/>
+  <text x="559" y="674" text-anchor="middle" class="tiny">Boxes show functional groups, not physical module outlines, footprints, routed copper, or verified clearances.</text>
+
+  <g transform="translate(1018 178)">
+    <text x="0" y="0" class="label">Why this grouping</text>
+    <text x="0" y="32" class="small">• J4, R1, C1, and J5 form</text>
+    <text x="12" y="53" class="small">the sensor-to-ADC path.</text>
+    <text x="0" y="82" class="small">• J6 stays near J1 and J5</text>
+    <text x="12" y="103" class="small">for the translated I²C bus.</text>
+    <text x="0" y="132" class="small">• J1 remains serviceable</text>
+    <text x="12" y="153" class="small">with USB access at an edge.</text>
+    <text x="0" y="202" class="small" font-weight="700">Before treating as a layout</text>
+    <text x="0" y="226" class="small">• Check rear module bodies</text>
+    <text x="0" y="248" class="small">• Keep display header tails clear</text>
+    <text x="0" y="270" class="small">• Check socket and USB access</text>
+    <text x="0" y="292" class="small">• Add board supports / outline</text>
+    <text x="0" y="314" class="small">• Review both faces in 3D</text>
+    <text x="0" y="362" class="tiny">No dimensions or fit are implied.</text>
+  </g>
+
+  <text x="48" y="770" class="subtitle">This compact arrangement is a discussion aid. Move the rear-side footprints to match the groups, but leave detailed positions provisional.</text>
+  <text x="48" y="794" class="tiny">Module-body and display-header coordinates are incomplete; confirm those interfaces before final placement, routing, or fabrication.</text>
+</svg>

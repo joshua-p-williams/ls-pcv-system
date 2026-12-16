@@ -13,9 +13,11 @@ footprint library contains initial pad patterns for the XIAO sockets and the
 display, ADC and translator module headers. These and standard KiCad footprints
 for R1, C1, S1 and J4 are assigned to the schematic. Their pad numbers were
 checked against the saved schematic nets; this checks electrical pad mapping,
-not physical fit or fabrication readiness. Module outlines, display mounting
-coordinates, body clearances, switch height and cable strain relief still need
-review before placement and routing. OpenSpec adoption is deferred.
+not physical fit or fabrication readiness. Module body clearances, switch
+height and cable strain relief still need review before final placement and
+routing. The display will use its seven-pin header for this PCB; its mounting
+holes and enclosure support are deferred to housing design. OpenSpec adoption
+is deferred.
 
 ## Selected scope
 
@@ -71,6 +73,14 @@ tested load, not regulator current/thermal margin inside an enclosure.
 
 ## Housing and A-pillar integration
 
+The [rear-side placement concept](placement-concept-back.svg) suggests a compact
+functional grouping for the first KiCad placement pass, including rear modules
+within the display's projected area when their bodies and through-hole joints
+allow it. It is deliberately not to scale: the module header footprints do not
+show full body envelopes, and the display header's exact location and rear-side
+clearances are unresolved. Use it to group parts, then revise placement after
+those physical constraints are established.
+
 The housing will be designed around a compact arrangement of the display and
 modules, then fitted to the A-pillar mount developed in
 [fbody-maps (MAPS)](https://github.com/joshua-p-williams/fbody-maps).
@@ -110,7 +120,7 @@ and electronics.
 | Enclosure and board envelope (Q32) | Custom housing around compact electronics; MAPS A-pillar mount; front display/rear modules | Board outline/supports and button access during placement; final MAPS mating geometry and housing clearances before release | Placement/release |
 | XIAO footprint (Q33) | Seeed series datasheet: 21.0 x 17.8 mm outline and 2.54 mm pitch. Use the public DIP footprint's uniform 15.24 mm socket-row spacing, which matches the working L04 socket arrangement | Confirm socket body/height, module outline, orientation, USB plug and removal clearance | Footprint/placement approval |
 | Translator footprint (Q33) | Vendor drawing: 2.54 mm pitch, 12.7 mm row separation | Body envelope, header orientation, lead/drill sizes and underside clearance | Footprint approval |
-| Display footprint (Q33) | Purchased listing: 45.5 x 48 x 11.5 mm module envelope and 32.4 mm active area; P05 terminal order; display operated in the protoboard setup without reported fit problems | Apply the 2.54 mm header-pitch working assumption; resolve header offset, mounting-hole centers, and listing H/V orientation relative to connector tab | Footprint/placement approval |
+| Display footprint | Purchased listing: 45.5 x 48 x 11.5 mm module envelope and 32.4 mm active area; P05 terminal order; display operated in the protoboard setup without reported fit problems | Use the existing seven-pin header pattern for this PCB. Display mounting holes/support and exact panel alignment are deferred to enclosure design; retain the listed envelope as a placement guide | Enclosure design |
 | ADC footprint (Q33) | P03 ten-terminal order; working breakout | Header/body/mounting-hole geometry, orientation and underside clearance | Footprint approval |
 | Button and passives (Q33) | S1: reported 6 x 6 mm body and 7.62 x 5.08 mm lead grid; R1: 5.7 mm body length; C1: round 1 uF disc with 5.08 mm lead spacing | Check actual component fit, resistor body width/lead accommodation, capacitor thickness/rating, switch height/travel and enclosure actuator alignment | Placement/release |
 | Sensor cable | Three functions: supply, signal, return; P04 cavity map; J4 direct-solder footprint accommodates up to 1 mm conductor diameter by design allowance | Confirm pigtail wire fit, cable exit direction and enclosure strain relief | Enclosure/cable detail |
@@ -119,7 +129,9 @@ and electronics.
 First use the existing manufacturer/vendor drawings and recorded assembly
 information. Request measurements only for a dimension that remains necessary
 to define a footprint or resolve a clearance. Nominal 2.54 mm protoboard fit
-does not establish the body, hole diameter or mounting-hole geometry. Seeed's
+does not establish the body, hole diameter or mounting-hole geometry. Display
+mounting-hole coordinates are not required for the current carrier footprint;
+the enclosure design will determine whether they are useful for support. Seeed's
 current series datasheet gives 15.44 mm spacing at two XIAO end pin pairs while
 its published DIP footprint uses 15.24 mm uniformly. The 15.24 mm socket spacing
 has been physically exercised with the selected XIAO on L04; retain the source
