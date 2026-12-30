@@ -73,7 +73,7 @@ tested load, not regulator current/thermal margin inside an enclosure.
 
 ## Housing and A-pillar integration
 
-The [rear-side placement concept](placement-concept-back.svg) suggests a compact
+The rear-side placement concept suggests a compact
 functional grouping for the first KiCad placement pass, including rear modules
 within the display's projected area when their bodies and through-hole joints
 allow it. It is deliberately not to scale: the module header footprints do not

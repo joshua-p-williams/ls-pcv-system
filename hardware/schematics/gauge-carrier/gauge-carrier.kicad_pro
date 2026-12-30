@@ -528,9 +528,9 @@
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "gerber/",
       "specctra_dsn": "",
-      "step": "",
+      "step": "gauge-carrier.stl",
       "vrml": ""
     },
     "page_layout_descr_file": ""
