@@ -4,6 +4,7 @@
 #include <BetterButton.h>
 
 #include "gauge_core/gauge_types.hpp"
+#include "input/timestamped_button.hpp"
 
 namespace ls_pcv {
 namespace input {
@@ -30,8 +31,21 @@ class BetterButtonInput {
   /// @return True when this poll produced one click, double-click, or long-press.
   bool poll(gauge_core::Gesture& gesture);
 
+  /// Qualify a gameplay edge on the same active-low input without waiting for a double-click.
+  TimestampedButtonEvent pollEdge();
+
+  /// Test whether gameplay's sampled and qualified levels are both released.
+  bool isReleased() const { return timestampedButton_.isReleased(); }
+
+  /// Clear the legacy recognizer from its owning task at a qualified release.
+  void resetGestures() { button_.reset(); }
+
  private:
+  std::uint8_t gpioPin_;
   BetterButton button_;
+  // The faster gameplay debounce keeps short taps responsive. Gauge gesture timing
+  // still comes from BetterButton, and both hold detectors use its 2 s setting.
+  TimestampedButton timestampedButton_{20, LONG_PRESS_DELAY};
 };
 
 }  // namespace input

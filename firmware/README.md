@@ -127,6 +127,19 @@ measurement acquisition remain independent. On-device checks confirmed Cancel, t
 timeout, unstable-capture rejection, and use of the saved zero after a power cycle. An actual NVS
 write failure has not been induced on hardware.
 
+### Pop the Lock on XIAO
+
+In the `xiao` live build, hold the button to navigate from Gauge through Trend to Min/Max, then
+double-click to open Pop the Lock. Tap when any part of the red-orange marker overlaps green. Each hit
+adds to the streak and reverses the sweep. On a miss, the stopped marker shows the position scored
+when the button went down. Tap to start a fresh round. Hold for
+about 2 seconds during play or after game over to return to Gauge, then release before using the
+normal gauge controls.
+
+The firmware continues pressure acquisition, trend sampling, and extrema tracking while the game
+is open. The [M04 task record](docs/features/M04-pop-the-lock/tasks.md) separates software results
+from the physical XIAO display, button, and pressure-continuity checks.
+
 ## Brightness and persistent settings
 
 Use a fixed brightness default for the initial build. Keep the requested brightness/default configurable in software where the verified display hardware supports adjustment. The numeric default, range and mechanism remain TBD. P05/Q06 have not established backlight control on this seven-pin module; a software setting alone cannot establish that capability. Do not add an unverified dimming circuit or GPIO merely to expose a setting, and do not present an unsupported brightness setting as functional.
