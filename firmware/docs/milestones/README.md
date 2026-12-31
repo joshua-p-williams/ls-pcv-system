@@ -84,6 +84,14 @@ The [feature definition](../features/M03-xiao-firmware-parity/feature.md),
 finished-gauge controller, so bringing the same behavior to it is the next step toward using the
 project's intended hardware without duplicating application logic.
 
+### M04 — Pop the Lock
+
+Add a standalone LVGL timing game to the XIAO live gauge. The operator confirmed gameplay,
+hold-to-exit, continued pressure collection with retained Trend and Min/Max data, and Settings zero.
+Windows verification passed 57/57 native tests and all four firmware builds. M04 is closed for
+functional XIAO bench use. The [M04 task record](../features/M04-pop-the-lock/tasks.md) documents
+the observations and the limits of the verification.
+
 ## How to use this sequence
 
 This list is an ordering aid, not implementation authorization. Each milestone follows the five

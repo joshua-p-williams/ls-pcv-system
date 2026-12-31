@@ -8,6 +8,12 @@
 #include "display/lvgl_gc9a01.hpp"
 #include "input/better_button_input.hpp"
 
+#if defined(LS_PCV_TARGET_XIAO) && !defined(LS_PCV_DEMO_BUILD)
+#define LS_PCV_POP_THE_LOCK
+#include <atomic>
+#include "display/pop_the_lock.h"
+#endif
+
 #if defined(LS_PCV_DEMO_BUILD)
 #include "gauge_core/demo_pressure_source.hpp"
 #include "gauge_core/gauge_session.hpp"
@@ -27,13 +33,41 @@ namespace {
 // it observing the GPIO even when the synchronous SPI display refresh occupies
 // the Arduino loop long enough that a quick button press could otherwise pass.
 constexpr TickType_t kButtonPollIntervalTicks = 1;
-constexpr std::size_t kPendingGestureCapacity = 8;
-QueueHandle_t gestureQueue = nullptr;
+constexpr std::size_t kPendingButtonCapacity = 8;
+QueueHandle_t buttonQueue = nullptr;
 bool buttonPollingTaskReady = false;
 bool displayReady = false;
 ls_pcv::input::BetterButtonInput buttonInput(
     ls_pcv::board::ActivePins::kButtonPin);
 ls_pcv::display::LvglGc9a01 gaugeDisplay;
+
+#if defined(LS_PCV_POP_THE_LOCK)
+
+using ls_pcv::display::PopTheLockInput;
+using ls_pcv::input::ButtonEdge;
+
+struct ButtonSample {
+  ls_pcv::input::TimestampedButtonEvent event;
+  gauge_core::Gesture gesture{};
+  bool hasGesture = false;
+  bool resynchronized = false;
+};
+
+/// Coordination between the queue's one producer and one consumer on input loss.
+enum class ButtonStream { kReady, kLost, kWaitForRelease };
+std::atomic<ButtonStream> buttonStream{ButtonStream::kReady};
+std::atomic<bool> gameInputActive{false};
+ls_pcv::input::GameButtonHandoff gameButtonHandoff;
+bool gaugeRefreshRequested = false;
+
+/// Draw a bounded target-placement value using the Arduino platform's random source.
+std::uint32_t gameRandomBelow(void*, std::uint32_t exclusiveUpperBound) {
+  return static_cast<std::uint32_t>(random(static_cast<long>(exclusiveUpperBound)));
+}
+
+ls_pcv::display::PopTheLockScreen gameScreen(gameRandomBelow, nullptr);
+
+#endif
 
 #if defined(LS_PCV_DEMO_BUILD)
 
@@ -396,14 +430,122 @@ void handleGesture(gauge_core::Gesture gesture) {
 #endif
 }
 
-/// The polling task sends only gesture enums. LVGL and application state remain
-/// owned by loop(), and a full queue never stalls input sampling.
+#if defined(LS_PCV_POP_THE_LOCK)
+
+/// Sample the XIAO button from its owning context, including in the loop fallback.
+ButtonSample pollXiaoButton() {
+  static bool rearmGesturesOnRelease = false;
+  ButtonSample sample;
+  sample.event = buttonInput.pollEdge();
+  if (sample.event.edge == ButtonEdge::kHold && gameInputActive.load()) {
+    rearmGesturesOnRelease = true;
+  }
+
+  if (rearmGesturesOnRelease) {
+    if (sample.event.edge == ButtonEdge::kRelease) {
+      // Reset before the next physical press can be sampled. The release that
+      // exits the game cannot become part of a delayed legacy click sequence.
+      buttonInput.resetGestures();
+      rearmGesturesOnRelease = false;
+    }
+  } else {
+    sample.hasGesture = buttonInput.poll(sample.gesture);
+  }
+  return sample;
+}
+
+/// Publish ordered button samples without blocking, and recover at a released level after loss.
+void enqueueXiaoButtonSample() {
+  ButtonSample sample = pollXiaoButton();
+  switch (buttonStream.load()) {
+    case ButtonStream::kLost:
+      return;
+    case ButtonStream::kWaitForRelease:
+      if (buttonInput.isReleased()) {
+        buttonInput.resetGestures();
+        sample = {};
+        sample.resynchronized = true;
+        // The loop emptied the queue before requesting recovery and the marker
+        // must precede every fresh sample in the stream.
+        if (xQueueSend(buttonQueue, &sample, 0) == pdTRUE) buttonStream.store(ButtonStream::kReady);
+      }
+      return;
+    case ButtonStream::kReady:
+      if (sample.event.edge == ButtonEdge::kNone && !sample.hasGesture) return;
+      if (xQueueSend(buttonQueue, &sample, 0) != pdTRUE) buttonStream.store(ButtonStream::kLost);
+      return;
+  }
+}
+
+/// Apply one input sample on the loop, the sole owner of screen and application state.
+void dispatchXiaoButtonSample(const ButtonSample& sample) {
+  if (sample.resynchronized) {
+    gameButtonHandoff.resynchronize();
+    return;
+  }
+
+  const bool gaugeHadInput = gameButtonHandoff.allowsGaugeGestures();
+  switch (gameButtonHandoff.route(sample.event)) {
+    case ButtonEdge::kPress:
+      gameScreen.handleInput(PopTheLockInput::kPress, sample.event.atMs);
+      break;
+    case ButtonEdge::kRelease:
+      gameScreen.handleInput(PopTheLockInput::kRelease, sample.event.atMs);
+      break;
+    case ButtonEdge::kHold:
+      if (gameScreen.handleInput(PopTheLockInput::kHold, sample.event.atMs)) {
+        gameInputActive.store(false);
+        activePage = gauge_core::Page::kGauge;
+        gameScreen.close();
+        gaugeRefreshRequested = true;
+      }
+      break;
+    case ButtonEdge::kNone:
+      break;
+  }
+
+  if (!gaugeHadInput || !sample.hasGesture) return;
+  if (sample.gesture == gauge_core::Gesture::kDoubleClick && activePage == gauge_core::Page::kMinMax &&
+      displayReady && gameScreen.open(gaugeDisplay.gaugeScreen())) {
+    gameButtonHandoff.start(millis());
+    gameInputActive.store(true);
+    return;
+  }
+  handleGesture(sample.gesture);
+}
+
+/// Drop incomplete sequences after overflow before re-arming the producer.
+void serviceXiaoButton() {
+  if (!buttonPollingTaskReady) {
+    dispatchXiaoButtonSample(pollXiaoButton());
+    return;
+  }
+
+  ButtonSample sample;
+  while (buttonStream.load() == ButtonStream::kReady &&
+         xQueueReceive(buttonQueue, &sample, 0) == pdTRUE) {
+    if (buttonStream.load() != ButtonStream::kReady) break;
+    dispatchXiaoButtonSample(sample);
+  }
+  if (buttonStream.load() == ButtonStream::kLost) {
+    gameButtonHandoff.discardPending();
+    if (gameButtonHandoff.isPlaying()) gameScreen.handleInput(PopTheLockInput::kCancelPress, 0);
+    xQueueReset(buttonQueue);
+    buttonStream.store(ButtonStream::kWaitForRelease);
+  }
+}
+
+#endif
+
+/// Poll the button away from SPI refreshes without blocking on a full queue.
 void buttonPollingTask(void*) {
   for (;;) {
+#if defined(LS_PCV_POP_THE_LOCK)
+    enqueueXiaoButtonSample();
+#else
     gauge_core::Gesture gesture;
-    if (buttonInput.poll(gesture) && gestureQueue != nullptr) {
-      (void)xQueueSend(gestureQueue, &gesture, 0);
-    }
+    if (buttonInput.poll(gesture)) (void)xQueueSend(buttonQueue, &gesture, 0);
+#endif
     vTaskDelay(kButtonPollIntervalTicks);
   }
 }
@@ -429,7 +571,11 @@ void setup() {
                 static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayChipSelectPin),
                 static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayResetPin));
   buttonInput.begin();
-  gestureQueue = xQueueCreate(kPendingGestureCapacity, sizeof(gauge_core::Gesture));
+#if defined(LS_PCV_POP_THE_LOCK)
+  buttonQueue = xQueueCreate(kPendingButtonCapacity, sizeof(ButtonSample));
+#else
+  buttonQueue = xQueueCreate(kPendingButtonCapacity, sizeof(gauge_core::Gesture));
+#endif
   const ls_pcv::display::Gc9a01Pins displayPins{
       ls_pcv::board::ActivePins::kDisplayClockPin,
       ls_pcv::board::ActivePins::kDisplayMosiPin,
@@ -460,7 +606,7 @@ void setup() {
   }
 #endif
 
-  if (gestureQueue != nullptr) {
+  if (buttonQueue != nullptr) {
     buttonPollingTaskReady = xTaskCreateUniversal(
         buttonPollingTask, "buttonPoll", 3072, nullptr, 2,
         nullptr, ARDUINO_RUNNING_CORE) == pdPASS;
@@ -491,15 +637,18 @@ void setup() {
 /// history here; live acquisition updates its tracker in another task so neither
 /// mode makes history depend on display rendering or monitor availability.
 void loop() {
+#if defined(LS_PCV_POP_THE_LOCK)
+  serviceXiaoButton();
+#else
   gauge_core::Gesture gesture;
   if (buttonPollingTaskReady) {
-    while (gestureQueue != nullptr &&
-           xQueueReceive(gestureQueue, &gesture, 0) == pdTRUE) {
+    while (xQueueReceive(buttonQueue, &gesture, 0) == pdTRUE) {
       handleGesture(gesture);
     }
   } else if (buttonInput.poll(gesture)) {
     handleGesture(gesture);
   }
+#endif
 
 #if defined(LS_PCV_DEMO_BUILD)
   const std::size_t samplesAdded = gaugeSession.sampleAt(millis());
@@ -524,13 +673,20 @@ void loop() {
   }
   const std::uint32_t nowMs = millis();
   updateSettingsTimers(nowMs);
+#if defined(LS_PCV_POP_THE_LOCK)
+  const bool gaugeVisible = !gameButtonHandoff.isPlaying();
+  const bool forceGaugeRender = gaugeRefreshRequested;
+  gaugeRefreshRequested = false;
+#else
+  constexpr bool gaugeVisible = true;
+  constexpr bool forceGaugeRender = false;
+#endif
   if (hasMeasurement && displayReady) {
     const gauge_core::GaugeDisplaySnapshot view = displaySnapshot(nowMs);
     const bool pageChanged = view.page != lastRenderedPage;
     const bool qualityChanged = view.quality != lastRenderedQuality;
-    if (!haveRendered || pageChanged || qualityChanged ||
-        static_cast<std::uint32_t>(nowMs - lastRenderMs) >=
-            kDisplayRefreshIntervalMs) {
+    if (gaugeVisible && (forceGaugeRender || !haveRendered || pageChanged || qualityChanged ||
+                         nowMs - lastRenderMs >= kDisplayRefreshIntervalMs)) {
       gaugeDisplay.render(view);
       lastRenderMs = nowMs;
       lastRenderedPage = view.page;
@@ -542,8 +698,8 @@ void loop() {
       reportSnapshot(view);
       lastDiagnosticMs = nowMs;
     }
-  } else if (displayReady &&
-             (!haveRendered || activePage != lastRenderedPage)) {
+  } else if (displayReady && gaugeVisible &&
+             (forceGaugeRender || !haveRendered || activePage != lastRenderedPage)) {
     gauge_core::GaugeDisplaySnapshot waiting;
     waiting.bands = displayBands;
     waiting.page = activePage;

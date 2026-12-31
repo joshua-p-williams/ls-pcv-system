@@ -52,6 +52,9 @@ class LvglGc9a01 {
   /// Service LVGL timers and animations; call frequently from the owning loop task.
   void service();
 
+  /// Return the persistent main Gauge root for a temporary screen's return target.
+  lv_obj_t* gaugeScreen() const { return gaugePage_; }
+
  private:
   /// Bound tick-label storage if a future scale configuration becomes unusually dense.
   static constexpr std::size_t kMaxGaugeTicks = 256;

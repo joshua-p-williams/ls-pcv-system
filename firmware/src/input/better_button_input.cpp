@@ -3,7 +3,7 @@
 namespace ls_pcv {
 namespace input {
 
-BetterButtonInput::BetterButtonInput(std::uint8_t gpioPin) : button_(gpioPin) {}
+BetterButtonInput::BetterButtonInput(std::uint8_t gpioPin) : gpioPin_(gpioPin), button_(gpioPin) {}
 
 /// Delegate GPIO initialization to BetterButton, which selects INPUT_PULLUP.
 void BetterButtonInput::begin() {
@@ -28,6 +28,11 @@ bool BetterButtonInput::poll(gauge_core::Gesture& gesture) {
     default:
       return false;
   }
+}
+
+TimestampedButtonEvent BetterButtonInput::pollEdge() {
+  const std::uint32_t sampledAtMs = millis();
+  return timestampedButton_.sample(digitalRead(gpioPin_) == LOW, sampledAtMs);
 }
 
 }  // namespace input
