@@ -4,7 +4,8 @@
 #include <freertos/queue.h>
 #include <freertos/task.h>
 
-#include "board/n16r8/arduino_wire_bus.hpp"
+#include "board/common/arduino_wire_bus.hpp"
+#include "board/common/peripheral_config.hpp"
 #include "board/n16r8/board_config.hpp"
 #include "measurement/ads1115_pressure_source.hpp"
 
@@ -33,14 +34,14 @@ constexpr UBaseType_t kAcquisitionTaskPriority = 2;
 // These objects compose the actual N16R8 hardware with the tested ADC source.
 // Wire, GPIO and timing belong here; pressure rules remain independent of the
 // board and can be exercised on a host computer with a fake register bus.
-ls_pcv::board::n16r8::ArduinoWireBus i2cBus(
+ls_pcv::board::common::ArduinoWireBus i2cBus(
     Wire,
-    ls_pcv::board::n16r8::kI2cSdaPin,
-    ls_pcv::board::n16r8::kI2cSclPin,
-    ls_pcv::board::n16r8::kI2cFrequencyHz,
-    ls_pcv::board::n16r8::kI2cTransactionTimeoutMs);
+    ls_pcv::board::n16r8::Pins::kI2cSdaPin,
+    ls_pcv::board::n16r8::Pins::kI2cSclPin,
+    ls_pcv::board::common::kI2cFrequencyHz,
+    ls_pcv::board::common::kI2cTransactionTimeoutMs);
 ls_pcv::measurement::Ads1115PressureSource adcSource(
-    i2cBus, ls_pcv::board::n16r8::kAds1115Address);
+    i2cBus, ls_pcv::board::common::kAds1115Address);
 QueueHandle_t snapshotMailbox = nullptr;
 
 /// Name the electrical acquisition result without exposing pressure-domain status.
@@ -138,12 +139,12 @@ void setup() {
   Serial.printf(
       "ADC address=0x%02X config=0x%04X mux=A0-to-GND pga=+/-6.144V "
       "mode=single-shot rate=128SPS; I2C=%luHz timeout=%ums\n",
-      static_cast<unsigned>(ls_pcv::board::n16r8::kAds1115Address),
+      static_cast<unsigned>(ls_pcv::board::common::kAds1115Address),
       static_cast<unsigned>(ls_pcv::measurement::Ads1115Device::
                                 kSingleShotA0_6V144_128Sps),
-      static_cast<unsigned long>(ls_pcv::board::n16r8::kI2cFrequencyHz),
+      static_cast<unsigned long>(ls_pcv::board::common::kI2cFrequencyHz),
       static_cast<unsigned>(
-          ls_pcv::board::n16r8::kI2cTransactionTimeoutMs));
+          ls_pcv::board::common::kI2cTransactionTimeoutMs));
 
   snapshotMailbox = xQueueCreate(1, sizeof(BenchVoltageReading));
   if (snapshotMailbox == nullptr) {

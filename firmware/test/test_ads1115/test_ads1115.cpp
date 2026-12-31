@@ -218,6 +218,67 @@ void test_pressure_source_applies_persisted_zero_after_boot() {
   TEST_ASSERT_EQUAL_INT(0, snapshot.pressure);
 }
 
+void test_rejected_zero_capture_exposes_window_voltage_diagnostics() {
+  FakeRegisterBus bus;
+  FakeZeroStore zeroStore;
+  Ads1115PressureSource source(bus, 0x48, {}, {}, &zeroStore);
+  TEST_ASSERT_TRUE(source.beginZeroCapture());
+  TEST_ASSERT_FALSE(source.poll(0));  // Initialize the ADC once.
+
+  // A 44-code span is 8.25 mV at the selected PGA range, just over the
+  // configured 8 mV stability limit. The full sample window should be
+  // available in the snapshot after the capture is rejected.
+  std::uint32_t nowMs = 1;
+  for (std::size_t index = 0; index < 64; ++index) {
+    TEST_ASSERT_FALSE(source.poll(nowMs++));  // Start one conversion.
+    bus.conversionWord = index % 2 == 0 ? 8000u : 8044u;
+    bus.configWord |= 0x8000u;
+    TEST_ASSERT_FALSE(source.poll(nowMs++));  // Observe conversion ready.
+    TEST_ASSERT_TRUE(source.poll(nowMs++));   // Read and collect sample.
+  }
+
+  const gauge_core::MeasurementSnapshot snapshot = source.snapshot();
+  TEST_ASSERT_EQUAL(static_cast<int>(gauge_core::ZeroReferenceState::kRejected),
+                    static_cast<int>(snapshot.zeroReference));
+  TEST_ASSERT_EQUAL(static_cast<int>(gauge_core::ZeroCaptureStatus::kUnstable),
+                    static_cast<int>(snapshot.zeroCaptureStatus));
+  TEST_ASSERT_TRUE(snapshot.hasZeroCaptureWindow);
+  TEST_ASSERT_EQUAL_UINT32(1500000, snapshot.zeroCaptureMinimumMicrovolts);
+  TEST_ASSERT_EQUAL_UINT32(1508250, snapshot.zeroCaptureMaximumMicrovolts);
+  TEST_ASSERT_EQUAL_UINT32(8250, snapshot.zeroCapturePeakToPeakMicrovolts);
+  TEST_ASSERT_EQUAL_UINT32(8000,
+                           snapshot.zeroCaptureMaximumAllowedPeakToPeakMicrovolts);
+}
+
+void test_zero_capture_accepts_observed_six_millivolt_atmospheric_span() {
+  FakeRegisterBus bus;
+  FakeZeroStore zeroStore;
+  Ads1115PressureSource source(bus, 0x48, {}, {}, &zeroStore);
+  TEST_ASSERT_TRUE(source.beginZeroCapture());
+  TEST_ASSERT_FALSE(source.poll(0));
+
+  // This 32-code (6 mV) span reproduces the larger of the observed XIAO
+  // atmospheric windows and should fit under the revised 8 mV limit.
+  std::uint32_t nowMs = 1;
+  for (std::size_t index = 0; index < 64; ++index) {
+    TEST_ASSERT_FALSE(source.poll(nowMs++));
+    bus.conversionWord = index % 2 == 0 ? 8000u : 8032u;
+    bus.configWord |= 0x8000u;
+    TEST_ASSERT_FALSE(source.poll(nowMs++));
+    TEST_ASSERT_TRUE(source.poll(nowMs++));
+  }
+
+  const gauge_core::MeasurementSnapshot snapshot = source.snapshot();
+  TEST_ASSERT_EQUAL(static_cast<int>(gauge_core::ZeroReferenceState::kSavedSuccessfully),
+                    static_cast<int>(snapshot.zeroReference));
+  TEST_ASSERT_EQUAL(static_cast<int>(gauge_core::ZeroCaptureStatus::kAccepted),
+                    static_cast<int>(snapshot.zeroCaptureStatus));
+  TEST_ASSERT_TRUE(snapshot.hasZeroCaptureWindow);
+  TEST_ASSERT_EQUAL_UINT32(6000, snapshot.zeroCapturePeakToPeakMicrovolts);
+  TEST_ASSERT_EQUAL_UINT32(8000,
+                           snapshot.zeroCaptureMaximumAllowedPeakToPeakMicrovolts);
+}
+
 void test_pressure_source_reports_initialization_failure_and_retries_bounded() {
   FakeRegisterBus bus;
   bus.beginResult = I2cTransactionResult::kTimeout;
@@ -338,6 +399,8 @@ int main() {
   RUN_TEST(test_ads1115_signed_code_scaling_uses_187_point_5_microvolts);
   RUN_TEST(test_pressure_source_records_voltage_and_pressure_before_snapshot);
   RUN_TEST(test_pressure_source_applies_persisted_zero_after_boot);
+  RUN_TEST(test_rejected_zero_capture_exposes_window_voltage_diagnostics);
+  RUN_TEST(test_zero_capture_accepts_observed_six_millivolt_atmospheric_span);
   RUN_TEST(test_pressure_source_reports_initialization_failure_and_retries_bounded);
   RUN_TEST(test_pressure_source_bounds_conversion_wait_and_exposes_fault);
   RUN_TEST(test_pressure_source_treats_one_negative_code_as_zero_boundary);

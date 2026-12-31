@@ -1,6 +1,6 @@
 # Authoritative W01 connection source. Internal RC circuit: components/rc-input-filter/README.md.
 metadata:
-  title: W01 - N16R8 bench harness - DRAFT / NOT ASSEMBLY READY
+  title: W01 - Shared bench harness (N16R8 direct / XIAO adapter) - DRAFT / NOT ASSEMBLY READY
 options:
   fontname: Arial
   mini_bom_mode: false
@@ -20,7 +20,7 @@ connectors:
     ignore_in_bom: true
     bgcolor: '#eaf2f8'
   J1:
-    type: N16R8 board - subset of interfaces
+    type: Carrier controller interface - N16R8 direct / XIAO via adapter
     pins:
     - USB_NATIVE
     - L1
@@ -47,11 +47,18 @@ connectors:
     - GPIO12 / SPI_CLK
     - 5Vin / USB-fed 5 V
     - GND
-    notes: 'L = front-view left row, top to bottom (P01).
+    notes: 'J1 represents carrier-side contacts at the removable N16R8 socket.
+
+      N16R8 connects directly; XIAO connects through the separate L04 socket adapter.
+
+      Pin labels below are N16R8 GPIOs, NOT XIAO GPIO assignments; see the XIAO crosswalk.
+
+      L = front-view left row, top to bottom (P01).
 
       USB_NATIVE is a whole-port symbol, not a contact.
 
-      YD-family assumption Q30: IN-OUT closed; USB-OTG open.
+      N16R8 power mode Q30: IN-OUT closed; USB-OTG open. XIAO USB/VBUS path differs;
+      use its separate adapter/power instructions.
 
       GPIOs Q14; physical rail/load checks Q05/Q12.'
     show_pincount: false
@@ -243,7 +250,9 @@ cables:
     - ''
     notes: 'Complete USB cable, NOT one conductor.
 
-      Native USB: left front view / USB label; COM unused.
+      This J1 connection is N16R8-only: native USB, left front view / USB label; COM unused.
+
+      XIAO uses its own USB-C port; see L04 power crosswalk, not J1.USB_NATIVE.
 
       Computer cable must support data; source/load capacity Q12.
 
@@ -607,7 +616,7 @@ connections:
     - GND_HV
 tweak:
   append:
-  - 'graph [label="W01 - DRAFT / NOT ASSEMBLY READY\nProposed connections; amber blocks/bundles contain unresolved
+  - 'graph [label="W01 - SHARED BENCH HARNESS / DRAFT / NOT ASSEMBLY READY\nJ1 labels show the N16R8 direct mapping. XIAO uses the separate L04 adapter and its GPIO/power crosswalk.\nProposed connections; amber blocks/bundles contain unresolved
     interfaces.\nWire colors: W01 convention, NOT factory pigtail evidence. Blank color = complete USB cable; see
     schedule.", labelloc=t, fontsize=18, nodesep=0.35, ranksep=0.7];'
 x-w01-views:

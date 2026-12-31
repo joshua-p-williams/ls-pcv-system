@@ -1,0 +1,534 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "0b54f8ef-29b0-4061-ae39-da2407bc942d")
+	(paper "A4")
+	(lib_symbols)
+	(wire
+		(pts
+			(xy 15.24 69.85) (xy 25.4 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0a48eebd-478a-4efd-87e9-6b1481e9d282")
+	)
+	(wire
+		(pts
+			(xy 25.4 43.18) (xy 17.78 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1e458033-d5bd-42b5-ba35-eab3b9c12751")
+	)
+	(wire
+		(pts
+			(xy 76.2 33.02) (xy 114.3 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2a823277-8185-4aea-87b3-49cb41d1130a")
+	)
+	(wire
+		(pts
+			(xy 76.2 48.26) (xy 114.3 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2fff5157-8482-4b88-8f6f-cafd15cf8ac5")
+	)
+	(wire
+		(pts
+			(xy 76.2 29.21) (xy 114.3 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4af3842b-05d6-49e5-a952-cad82e11bc73")
+	)
+	(wire
+		(pts
+			(xy 76.2 76.2) (xy 114.3 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d5f34bf-b161-4632-9672-0f783dcc522c")
+	)
+	(wire
+		(pts
+			(xy 17.78 43.18) (xy 17.78 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9a862a34-9a70-46ea-a46b-aae80a31069a")
+	)
+	(wire
+		(pts
+			(xy 15.24 38.1) (xy 15.24 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9dde872c-cb28-4778-9fb5-3b1f51a748e6")
+	)
+	(wire
+		(pts
+			(xy 76.2 36.83) (xy 114.3 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ed103d5-5e83-4648-b41e-eb1426499c11")
+	)
+	(wire
+		(pts
+			(xy 76.2 44.45) (xy 114.3 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad3fa949-6381-4fa1-a93a-abfdfe389dba")
+	)
+	(wire
+		(pts
+			(xy 25.4 38.1) (xy 15.24 38.1)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dffe58ed-2c2b-4d94-a640-d32d001959d6")
+	)
+	(wire
+		(pts
+			(xy 17.78 76.2) (xy 25.4 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e05623b6-facc-4151-9b65-805de831c708")
+	)
+	(wire
+		(pts
+			(xy 76.2 69.85) (xy 114.3 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e6d34aa2-e706-4b03-96dd-f857de00b8f2")
+	)
+	(wire
+		(pts
+			(xy 76.2 40.64) (xy 114.3 40.64)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8504b66-3d10-45c7-8251-82f3805b98c6")
+	)
+	(sheet
+		(at 114.3 63.5)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "26c85090-3ff6-4c26-87e0-d69c302fae1b")
+		(property "Sheetname" "sensor-acquisition"
+			(at 114.3 62.7375 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sensor-acquisition.kicad_sch"
+			(at 114.3 89.6625 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "I2C_SCL_HV" input
+			(at 114.3 69.85 180)
+			(uuid "4174f27e-687f-49d5-b190-41c512cf1637")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA_HV" input
+			(at 114.3 76.2 180)
+			(uuid "22c066ac-84e2-4620-829d-a1b6ce588564")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "gauge-carrier"
+				(path "/0b54f8ef-29b0-4061-ae39-da2407bc942d"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 25.4)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "3e883ae8-d56b-4665-8d23-09b5c1b1558a")
+		(property "Sheetname" "controller"
+			(at 25.4 24.6375 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "controller.kicad_sch"
+			(at 25.4 51.5625 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "I2C_SCL_LV" input
+			(at 25.4 38.1 180)
+			(uuid "06f7dde4-8a16-4c01-be9a-6c3b63f040f9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA_LV" input
+			(at 25.4 43.18 180)
+			(uuid "6c86b0c0-c7e8-41ac-ad93-bba2ce8a49d7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "BUTTON" input
+			(at 76.2 29.21 0)
+			(uuid "6b9424ae-9b60-4fc2-824f-ddc4dfbb6377")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "DISP_CS" output
+			(at 76.2 33.02 0)
+			(uuid "7e8340e8-f98d-4acf-8eb6-3cf38f5f539b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "DISP_DC" output
+			(at 76.2 36.83 0)
+			(uuid "561bb600-71f7-4f44-8340-7c3aa8a97ccd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "DISP_RST" output
+			(at 76.2 40.64 0)
+			(uuid "3fc13fdb-9845-4f87-ae2e-8f51dcdd87af")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SPI_CLK" output
+			(at 76.2 44.45 0)
+			(uuid "a43adc85-b391-4078-9954-0c713387ac00")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SPI_MOSI" output
+			(at 76.2 48.26 0)
+			(uuid "32fe8ed2-44d8-4c08-819b-7e138dd4f02c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "gauge-carrier"
+				(path "/0b54f8ef-29b0-4061-ae39-da2407bc942d"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 63.5)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b11e62fd-8283-4c3c-b86a-98de3c7e0bb5")
+		(property "Sheetname" "power"
+			(at 25.4 62.7375 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 25.4 89.6625 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "I2C_SCL_HV" input
+			(at 76.2 69.85 0)
+			(uuid "25384656-d0ee-442b-ac2b-8786e666886b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SDA_HV" input
+			(at 76.2 76.2 0)
+			(uuid "28ed414d-1b93-4db0-adf1-4693d25f1495")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SCL_LV" input
+			(at 25.4 69.85 180)
+			(uuid "a526c4f8-c7cc-48d8-ae19-d43fb5a14188")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA_LV" input
+			(at 25.4 76.2 180)
+			(uuid "e3bdaf14-0d5e-46f3-a3cf-eb7ab081aa62")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "gauge-carrier"
+				(path "/0b54f8ef-29b0-4061-ae39-da2407bc942d"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 114.3 25.4)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b882a399-3971-4269-8866-aca618fa1b46")
+		(property "Sheetname" "display-controls"
+			(at 114.3 24.6375 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "display-controls.kicad_sch"
+			(at 114.3 51.5625 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "BUTTON" output
+			(at 114.3 29.21 180)
+			(uuid "47ae2482-7319-4172-8b86-08d1b3cd795a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "DISP_CS" input
+			(at 114.3 33.02 180)
+			(uuid "4143c41e-ffaf-46fa-9c32-ad43f02a58e5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "DISP_DC" input
+			(at 114.3 36.83 180)
+			(uuid "3e2d34c3-05ba-4c1b-be2a-334884a14a7a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "DISP_RST" input
+			(at 114.3 40.64 180)
+			(uuid "87c604e5-ca1a-4686-a3b6-79dffd59713d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SPI_CLK" input
+			(at 114.3 44.45 180)
+			(uuid "5341e27e-2590-4ae8-bfaa-1fbc452b2499")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SPI_MOSI" input
+			(at 114.3 48.26 180)
+			(uuid "d8070f3d-03f6-4796-bf95-a50f7072d327")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "gauge-carrier"
+				(path "/0b54f8ef-29b0-4061-ae39-da2407bc942d"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

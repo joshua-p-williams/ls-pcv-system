@@ -14,11 +14,11 @@ The module does not generate 3.3 V or 5 V and is not a galvanic isolator. Supply
 
 ## Purchased module
 
-**hiBCTR four-channel bidirectional logic level converter**, listed as BSS138 MOSFET-based, [Amazon B0DSZBC8K6](https://www.amazon.com/dp/B0DSZBC8K6). One **10-module pack was purchased for USD 6.88 total**. The pack is reported on hand; operation remains unverified. Use the supplied images and adopted terminal map for layout and wiring design; complete the normal bus and power checks during bring-up. Use one module per controller build; allocation of the remaining stock is unspecified. See the [BOM](../../bom/parts.md).
+**hiBCTR four-channel bidirectional logic level converter**, listed as BSS138 MOSFET-based, [Amazon B0DSZBC8K6](https://www.amazon.com/dp/B0DSZBC8K6). One **10-module pack was purchased for USD 6.88 total**. The pack is reported on hand. The installed module supported N16R8/XIAO live acquisition in [M02/M03](../../../firmware/docs/features/M03-xiao-firmware-parity/tasks.md); this does not validate every module in the pack. Use the supplied images and adopted terminal map for layout and wiring design; complete the normal bus and power checks during bring-up. Use one module per controller build; allocation of the remaining stock is unspecified. See the [BOM](../../bom/parts.md).
 
 ![Vendor module overview](../../../media/reference/i2c-level-shifter/module-overview.jpg)
 
-The supplied images advertise a 1.8-6 V range and I2C compatibility. The visible resistors are marked `103`, consistent with nominal 10 kohm pull-ups in the advertised topology; these are image-based design assumptions, not resistance measurements. Initial operation remains the project's **100 kHz candidate**. The notes' 400 kHz suitability is not adopted as a demonstrated speed; bus rise time also depends on pull-ups and wiring capacitance.
+The supplied images advertise a 1.8-6 V range and I2C compatibility. The visible resistors are marked `103`, consistent with nominal 10 kohm pull-ups in the advertised topology; these are image-based design assumptions, not resistance measurements. Implemented operation uses **100 kHz**. The notes' 400 kHz suitability is not adopted as a demonstrated speed; bus rise time also depends on pull-ups and wiring capacitance.
 
 ## Terminal view and selected connections
 
@@ -48,7 +48,7 @@ The vendor graphic's top **5 V arrow appears aligned with the GND pad rather tha
 
 Use the supplied listing images as the working reference for the module's fitted pull-ups: visible `103` markings are consistent with nominal 10 kohm resistors. Account for pull-ups already present on the ADC and controller sides; no extra external set is selected. Parallel resistors lower the effective resistance. For a **hypothetical example**, 10 kohm in parallel with 10 kohm gives 5 kohm. Lower resistance increases low-state sink current and can shorten rise time; bus capacitance and device limits still matter. Treat the image-based value as an assumption; inspect or measure it only if normal bus bring-up indicates a problem (Q08/Q29).
 
-Connect power off, using the selected USB mode to power both rail domains together. Do not treat the translator as permission to keep the 5 V side operating with the controller's 3.3 V rail absent. Inspect label/orientation and ground continuity during assembly, then verify LV/HV references and idle bus voltages before controller connection. Check communication at 100 kHz and startup/shutdown behavior with the actual assembly. These are Q29 bring-up checks, not completed tests or a separate identity investigation.
+Connect power off, using the selected USB mode to power both rail domains together. Do not treat the translator as permission to keep the 5 V side operating with the controller's 3.3 V rail absent. Inspect label/orientation and ground continuity during assembly, then verify LV/HV references and idle bus voltages before controller connection. Check communication at 100 kHz and startup/shutdown behavior with the actual assembly. M02/M03 establish functional bus operation; Q29 retains bus-margin and power-transition questions. Repeat applicable checks for a new carrier.
 
 ## Mechanical and product references
 

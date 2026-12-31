@@ -11,7 +11,27 @@
 namespace ls_pcv {
 namespace display {
 
-/// N16R8 GC9A01 display adapter.
+/// GC9A01 pins are supplied by the selected board profile; panel geometry and
+/// rendering remain common to the N16R8 and XIAO targets.
+struct Gc9a01Pins final {
+  /// SPI clock GPIO number supplied by the active board profile.
+  int clock;
+  /// SPI controller-to-panel data GPIO number.
+  int mosi;
+  /// Data/command control GPIO number.
+  int dataCommand;
+  /// Panel chip-select GPIO number.
+  int chipSelect;
+  /// Panel reset GPIO number.
+  int reset;
+};
+
+/// Physical panel geometry is a property of the selected GC9A01 module, not
+/// of either ESP32-S3 controller profile.
+constexpr std::uint16_t kPanelWidth = 240;   // pixels
+constexpr std::uint16_t kPanelHeight = 240;  // pixels
+
+/// Shared GC9A01 display adapter.
 /// LovyanGFX configures and transfers pixels to the SPI panel; LVGL owns widgets,
 /// pages, layout, and animation. This adapter translates read-only session
 /// snapshots into those widgets and never changes measurement/session state.
@@ -20,8 +40,10 @@ class LvglGc9a01 {
   /// Initialize the SPI panel, LVGL display, and live/demo page set.
   /// @param bands The shared synthetic span/threshold configuration used by the UI.
   /// @param includeSettings True for live builds; the synthetic M01 demo stays three-page.
+  /// @param pins Controller GPIOs assigned to this panel by the active board profile.
   /// @return True when the panel and LVGL display were initialized.
-  bool begin(const gauge_core::DemoBandConfig& bands, bool includeSettings);
+  bool begin(const gauge_core::DemoBandConfig& bands, bool includeSettings,
+             const Gc9a01Pins& pins);
 
   /// Render the latest gauge/session values when initialization succeeded.
   /// @param snapshot Current live or synthetic state; history is chronological and may be partial.
@@ -87,7 +109,7 @@ class LvglGc9a01 {
   char gaugeTickText_[kMaxGaugeTicks][8]{};
   const char* gaugeTickLabels_[kMaxGaugeTicks + 1]{};
   /// Partial-render buffer: LVGL flushes rectangular regions through LovyanGFX.
-  std::uint16_t drawBuffer_[gauge_core::kHistoryCapacity * 240]{};
+  std::uint16_t drawBuffer_[gauge_core::kHistoryCapacity * kPanelWidth]{};
   bool ready_ = false;
   bool settingsEnabled_ = false;
   gauge_core::DemoBandConfig bands_{};

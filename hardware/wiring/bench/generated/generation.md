@@ -2,13 +2,13 @@
 
 Generated from the authoritative source and renderer; no electrical validation is implied.
 
-- Source SHA-256: `9fd5208733972fa7e8c556b8aabb85f99c0d8c655bb8cd3743ea9349efe6fc80`
-- Renderer SHA-256: `729c4617566f788393f86395a12dd72861730cacc7a703e169d572d6d3db8099`
+- Source SHA-256: `77b4bfd79a10b907a59e8973d840e04bb072bd29c0fb08f8f529418ddd74a136`
+- Renderer SHA-256: `68dc2fb06581321223f61578c0de6b5fb08532946b7c41146434fc0c37f18cf5`
 - Python: `3.12.10`
 - WireViz: `0.4.1`
 - PyYAML: `6.0.3`
 - Python graphviz binding: `0.21`
-- Graphviz executable: `dot - graphviz version 16.1.0 (20260904.0139)`
+- Graphviz executable: `dot - graphviz version 13.1.2 (0)`
 
 Command from repository root, with dependencies installed and `dot` on PATH:
 

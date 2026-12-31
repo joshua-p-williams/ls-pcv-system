@@ -17,7 +17,7 @@ A capacitor cannot distinguish a real fast pressure change from fast noise. Its 
 | R1 | 470 ohm series resistor | 1% preferred; 5% acceptable for the initial prototype. A conventional 0.125 W or 0.25 W through-hole part is sufficient for the intended normal signal path, not arbitrary fault exposure |
 | C1 | 1 uF capacitor from OUT to GND | Nonpolar film or ceramic; X7R is a practical ceramic choice. Rated at least 10 V; 16/25 V or higher is acceptable if it fits. Effective capacitance, tolerance and voltage dependence affect the filter |
 
-Resistors/capacitors are reported available in existing inventory. The actual stock parts, exact value availability, tolerance, capacitor type/rating and layout have not yet been recorded. These are target design values, not a claim that matching parts have been identified or installed. No purchase is recorded for this circuit.
+Resistors/capacitors are reported available in existing inventory. The actual stock parts, exact value availability, tolerance, capacitor type/rating and layout have not yet been recorded. The assembled bench path is described by these nominal values, but individual stock-part identity, tolerance and capacitor rating are not recorded. PCB footprints need those mechanical details; working DC acquisition does not establish the capacitor's effective value. No purchase is recorded for this circuit.
 
 ### Circuit and terminal definitions
 
@@ -72,4 +72,4 @@ Signal filtering and **supply decoupling** are different circuits. C1 connects A
 
 Follow [W01 phase 4](../../wiring/bench/README.md#phase-4-conditioning-and-sensor) and the [test plan](../../../docs/testing/test-plan.md). Check IN/OUT DC voltage with a known stimulus within ADC limits, then record sensor supply and atmospheric readings after integration. A multimeter can check basic DC behavior but does not establish a millisecond step response or high-frequency rejection. Use suitable acquisition/test equipment when characterizing dynamic response, and record its limitations.
 
-Calibrate with the actual assembled filter. Record R1/C1 and acquisition settings with the [measurement data](../../../data/README.md); inspect noise and timing with display activity. No resistor/capacitor assembly, electrical measurement or dynamic test is recorded here. The nominal calculations define an initial prototype, not a validated release.
+Calibrate with the actual assembled filter. Record R1/C1 and acquisition settings with the [measurement data](../../../data/README.md); inspect noise and timing with display activity. M02/M03 exercised the assembled pressure path, with [voltage and pressure observations](../adc/README.md#sampling-peaks-and-calibration). These observations do not isolate the RC circuit or validate its calculated dynamic response. Exact stock-part geometry/rating and any additional protection remain to be reviewed for the carrier PCB.

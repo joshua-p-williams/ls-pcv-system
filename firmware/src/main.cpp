@@ -3,7 +3,8 @@
 #include <freertos/queue.h>
 #include <freertos/task.h>
 
-#include "board/n16r8/board_config.hpp"
+#include "board/active_config.hpp"
+#include "board/common/peripheral_config.hpp"
 #include "display/lvgl_gc9a01.hpp"
 #include "input/better_button_input.hpp"
 
@@ -13,7 +14,7 @@
 #include "gauge_core/m01_interaction.hpp"
 #else
 #include <Wire.h>
-#include "board/n16r8/arduino_wire_bus.hpp"
+#include "board/common/arduino_wire_bus.hpp"
 #include "gauge_core/gauge_types.hpp"
 #include "gauge_core/measurement_freshness.hpp"
 #include "measurement/ads1115_pressure_source.hpp"
@@ -31,7 +32,7 @@ QueueHandle_t gestureQueue = nullptr;
 bool buttonPollingTaskReady = false;
 bool displayReady = false;
 ls_pcv::input::BetterButtonInput buttonInput(
-    ls_pcv::board::n16r8::kButtonPin);
+    ls_pcv::board::ActivePins::kButtonPin);
 ls_pcv::display::LvglGc9a01 gaugeDisplay;
 
 #if defined(LS_PCV_DEMO_BUILD)
@@ -122,14 +123,14 @@ enum class MeasurementCommand : std::uint8_t {
   kCancelZeroCapture
 };
 
-ls_pcv::board::n16r8::ArduinoWireBus i2cBus(
-    Wire, ls_pcv::board::n16r8::kI2cSdaPin,
-    ls_pcv::board::n16r8::kI2cSclPin,
-    ls_pcv::board::n16r8::kI2cFrequencyHz,
-    ls_pcv::board::n16r8::kI2cTransactionTimeoutMs);
+ls_pcv::board::common::ArduinoWireBus i2cBus(
+    Wire, ls_pcv::board::ActivePins::kI2cSdaPin,
+    ls_pcv::board::ActivePins::kI2cSclPin,
+    ls_pcv::board::common::kI2cFrequencyHz,
+    ls_pcv::board::common::kI2cTransactionTimeoutMs);
 ls_pcv::measurement::PreferencesZeroStore zeroStore;
 ls_pcv::measurement::Ads1115PressureSource pressureSource(
-    i2cBus, ls_pcv::board::n16r8::kAds1115Address, {}, {}, &zeroStore);
+    i2cBus, ls_pcv::board::common::kAds1115Address, {}, {}, &zeroStore);
 QueueHandle_t measurementMailbox = nullptr;
 QueueHandle_t measurementCommandQueue = nullptr;
 gauge_core::MeasurementSnapshot latestMeasurement{};
@@ -232,6 +233,7 @@ void acquisitionTask(void*) {
 
 /// Print the latest sensor state at a bounded rate, without gating the gauge.
 void reportSnapshot(const gauge_core::GaugeDisplaySnapshot& snapshot) {
+  static bool zeroCaptureDiagnosticReported = false;
   Serial.printf("M02_LIVE source=ftp-adc quality=%s",
                 qualityName(snapshot.quality));
   if (snapshot.hasRawAdcCode) {
@@ -253,6 +255,18 @@ void reportSnapshot(const gauge_core::GaugeDisplaySnapshot& snapshot) {
                 static_cast<unsigned>(snapshot.historyCount),
                 static_cast<unsigned>(gauge_core::kHistoryCapacity),
                 zeroReferenceName(snapshot.zeroReference));
+  if (!snapshot.hasZeroCaptureWindow) {
+    zeroCaptureDiagnosticReported = false;
+  } else if (!zeroCaptureDiagnosticReported) {
+    Serial.printf(
+        "M02_ZERO_CAPTURE min_uV=%lu max_uV=%lu p2p_uV=%lu limit_uV=%lu\n",
+        static_cast<unsigned long>(snapshot.zeroCaptureMinimumMicrovolts),
+        static_cast<unsigned long>(snapshot.zeroCaptureMaximumMicrovolts),
+        static_cast<unsigned long>(snapshot.zeroCapturePeakToPeakMicrovolts),
+        static_cast<unsigned long>(
+            snapshot.zeroCaptureMaximumAllowedPeakToPeakMicrovolts));
+    zeroCaptureDiagnosticReported = true;
+  }
 }
 
 /// Deliver a zero command to its single owner without waiting for that task.
@@ -401,13 +415,32 @@ void buttonPollingTask(void*) {
 void setup() {
   Serial.begin(115200);
   Serial.setTxTimeoutMs(0);
+  // Report the compile-time profile for either composition so an uploaded
+  // binary can be matched to the pin map without changing runtime behavior.
+  Serial.printf("LS PCV target=%s button=%u sda=%u scl=%u display_sck=%u "
+                "display_mosi=%u display_dc=%u display_cs=%u display_rst=%u\n",
+                ls_pcv::board::kActiveBoardName,
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kButtonPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kI2cSdaPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kI2cSclPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayClockPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayMosiPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayDcPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayChipSelectPin),
+                static_cast<unsigned>(ls_pcv::board::ActivePins::kDisplayResetPin));
   buttonInput.begin();
   gestureQueue = xQueueCreate(kPendingGestureCapacity, sizeof(gauge_core::Gesture));
+  const ls_pcv::display::Gc9a01Pins displayPins{
+      ls_pcv::board::ActivePins::kDisplayClockPin,
+      ls_pcv::board::ActivePins::kDisplayMosiPin,
+      ls_pcv::board::ActivePins::kDisplayDcPin,
+      ls_pcv::board::ActivePins::kDisplayChipSelectPin,
+      ls_pcv::board::ActivePins::kDisplayResetPin};
   displayReady = gaugeDisplay.begin(
 #if defined(LS_PCV_DEMO_BUILD)
-      gaugeSession.snapshot().bands, false
+      gaugeSession.snapshot().bands, false, displayPins
 #else
-      displayBands, true
+      displayBands, true, displayPins
 #endif
   );
 
@@ -446,14 +479,11 @@ void setup() {
     Serial.println("M01 error=unable to initialize synthetic pressure state");
   }
 #else
-  Serial.printf("M02 startup display=%s acquisition=%s button_poll=%s "
-                "adc=0x%02X sda=%u scl=%u\n",
+  Serial.printf("M02 startup display=%s acquisition=%s button_poll=%s adc=0x%02X\n",
                 displayReady ? "ready" : "unavailable",
                 acquisitionTaskReady ? "ready" : "unavailable",
                 buttonPollingTaskReady ? "ready" : "loop-fallback",
-                static_cast<unsigned>(ls_pcv::board::n16r8::kAds1115Address),
-                static_cast<unsigned>(ls_pcv::board::n16r8::kI2cSdaPin),
-                static_cast<unsigned>(ls_pcv::board::n16r8::kI2cSclPin));
+                static_cast<unsigned>(ls_pcv::board::common::kAds1115Address));
 #endif
 }
 

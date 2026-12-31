@@ -6,7 +6,7 @@ The Settings page implements an explicitly confirmed, saved atmospheric zero off
 sensor atmospheric check reached the ADS1115 through the assembled RC filter, but controlled
 pressure/vacuum characterization and calibration remain incomplete. The live firmware uses the
 documented 1.500 V family reference until a confirmed zero is saved; status boundaries are
-provisional and are not validated engine limits. The Windows Unity host suite passes 36/36 tests;
+provisional and are not validated engine limits. The Windows Unity host suite passes 40/40 tests;
 native Linux verification remains pending.
 
 M01 established the display, interaction, and software boundaries; M02 now extends those boundaries
@@ -17,9 +17,9 @@ implementation is under `src/` and `lib/`. The graphics selection is recorded in
 
 Firmware work follows the [Codex spec-driven development workflow](docs/developing-with-codex/README.md)
 and [coding standards](docs/coding-standards.md). The [milestone register](docs/milestones/README.md)
-records M00 development foundations and M01 interactive display/button work. PlatformIO targets
-ESP32-S3 with Arduino; the current environment is the N16R8 bench board. The XIAO ESP32-S3 remains
-the planned finished-gauge target and requires its own board configuration and verification.
+records M00 development foundations, M01 interactive display/button work, M02 live measurement,
+and M03 XIAO firmware parity. PlatformIO targets ESP32-S3 with Arduino. The live application is
+shared by the N16R8 bench carrier and XIAO ESP32-S3 through explicit compile-time board profiles.
 
 ## How the firmware is organized
 
@@ -34,7 +34,7 @@ state and LVGL calls.
 |---|---|
 | `src/main.cpp` | Single composition point; selects live or synthetic source from the explicit PlatformIO environment and renders through the shared display adapter. |
 | `src/adc_voltage_bench_main.cpp` | Phase 3 acquisition-only entry point; reports ADS1115 codes and calculated A0 voltage. |
-| `src/board/n16r8/` | W01-based pin aliases and Arduino `Wire` adapter for the N16R8 carrier. |
+| `src/board/` | Compile-time N16R8/XIAO pin profiles, common peripheral settings, and the shared Arduino `Wire` adapter. |
 | `src/measurement/` | Checked ADS1115 register driver, acquisition state machine, and [learning notes](src/measurement/README.md). |
 | `src/input/` | Converts BetterButton's GPIO event codes to the shared gesture type. |
 | `src/display/` | Uses LVGL for screens/widgets/animation and LovyanGFX for SPI panel setup/pixel transfer. |
@@ -54,9 +54,10 @@ without communicating with the physical ADC, display, or button.
 Open `firmware/` in VS Code and use the PlatformIO extension to build or upload an explicit
 environment. The [development environment guide](docs/development-environment.md) explains native
 Windows/Linux setup, VS Code and CLI workflows, serial-port selection, and host tests. Run
-`pio run -e n16r8` for the live sensor-to-display application, `pio run -e n16r8_demo` for the
-sensor-free M01 synthetic demo, or `pio run -e n16r8_adc` for ADC voltage-only bring-up. Upload the
-matching target explicitly with `pio run -e <environment> -t upload`.
+`pio run -e n16r8` or `pio run -e xiao` for the shared live sensor-to-display application on the
+selected controller, `pio run -e n16r8_demo` for the sensor-free M01 synthetic demo, or
+`pio run -e n16r8_adc` for N16R8 ADC voltage-only bring-up. Upload the matching target explicitly
+with `pio run -e <environment> -t upload`.
 
 The hardware-independent [gauge core](lib/gauge-core/README.md) and ADS1115 state machine have a
 PlatformIO `native` test environment. With a host GCC toolchain installed, run `pio test -e native`;
@@ -67,19 +68,19 @@ See [A01: overall gauge architecture](../hardware/architecture/gauge-system.md) 
 
 See [A03: pressure measurement signal chain](../hardware/architecture/measurement-system.md) for acquisition/calibration responsibilities, fault handling and separation of peak capture from display smoothing.
 
-Use [P01: bench-board interface](../hardware/pinouts/esp32-s3-devkit.md) and the [W01 proposed controller table](../hardware/wiring/bench/generated/connections.md#proposed-controller-assignments) when defining the N16R8 environment and GPIO configuration. W01 owns the proposed wiring; actual board identity and assignments still require verification.
+Use [P01: bench-board interface](../hardware/pinouts/esp32-s3-devkit.md) and the [W01 controller table](../hardware/wiring/bench/generated/connections.md#proposed-controller-assignments) for the N16R8 mapping. W01 remains the bench connectivity authority.
 
-Use [P02: XIAO interface](../hardware/pinouts/xiao-esp32s3.md) for the XIAO alias/GPIO mapping and pin-budget constraints; the final project assignments remain open.
+Use [P02: XIAO interface](../hardware/pinouts/xiao-esp32s3.md) and the [L04 XIAO socket crosswalk](../hardware/wiring/bench/protoboard/xiao-controller-addon.md) for its alias/GPIO mapping and carrier destinations. The firmware profile matches those assignments; exact PCB revision, regulator current margin, and a broader wiring audit remain open.
 
 ## Board configurations
 
 The [Wokwi bench illustration](../simulation/wokwi/README.md) documents intended hardware connections with original visual placeholders where no functional model is selected. It is not a runnable project simulation. When simulation support is introduced, point Wokwi at real build outputs, identify synthetic inputs, and keep W01 wiring decisions authoritative; visual stubs do not establish device behavior or physical compatibility.
 
-Use explicit build-time configurations for the N16R8 development board and standard XIAO ESP32-S3. Both use ESP32-S3, so chip identity alone does not identify the carrier or its wiring. The current PlatformIO environment targets N16R8; an XIAO environment has not been added. Select the build/upload target explicitly.
+Use explicit build-time configurations for the N16R8 development board and standard XIAO ESP32-S3. Both use ESP32-S3, so chip identity alone does not identify the carrier or its wiring. PlatformIO environments `n16r8` and `xiao` select the respective profiles; `n16r8` remains the default. Select the build/upload target explicitly.
 
 Each configuration must identify its board and harness revision, GPIO mapping, bus assignments, enabled peripherals/controls, and applicable memory, USB and upload settings. Use named functions such as display chip-select and ADC clock rather than scattering board-specific pin numbers through application code. Keep peripheral settings and calibration identity explicit where the assembled hardware differs; calibration is not interchangeable merely because the controller profile changes.
 
-Share measurement, calibration, peak tracking and display behavior across boards. Require a supported board configuration rather than silently falling back to another pin map, and expose the selected configuration in startup diagnostics. Check both builds and validate each on its matching hardware; a successful build does not verify wiring or power compatibility. The XIAO environment and GPIO allocation remain future work.
+Share measurement, calibration, peak tracking and display behavior across boards. Require a supported board configuration rather than silently falling back to another pin map, and expose the selected configuration in startup diagnostics. Check both builds and validate each on its matching hardware; a successful build does not verify wiring or power compatibility. M03 records XIAO bench operation; regulator current margin and exact board revision remain unverified.
 
 ## Live measurement and calibration
 
@@ -95,7 +96,7 @@ documents to distinguish implemented software from verified sensor behavior.
 - Track valid-sample extrema and the one-second trend independently of display refresh. The UI now suppresses current numeric pressure for unavailable, stale, I2C/ADC-error, and out-of-domain states. On-device checks confirmed live sensor display, an out-of-domain indication, a trend gap, and operation with the monitor closed; a physical I2C/ADC-fault injection remains untested.
 - The source currently uses the selected nominal shared 5 V rail, +/-6.144 V PGA, 128 SPS single-shot setting, 100 kHz I2C candidate, and ADDR-ground `0x48` address. Physical bus margins, exact module identity, filter response and any additional protection remain under review. See the [ADC plan](../hardware/components/adc/README.md).
 
-Never automatically zero while the engine runs. Zero requires the pressure port to be equalized to atmosphere. W01 proposes N16R8 GPIO6 for the single multifunction button; XIAO allocation remains separate. M02's live-mode gesture rules are recorded in its [approved feature definition](docs/features/M02-sensor-to-display/feature.md).
+Never automatically zero while the engine runs. Zero requires the pressure port to be equalized to atmosphere. The N16R8 uses GPIO6 and the XIAO uses GPIO4 for the single multifunction button; both profiles implement the shared live-mode gesture rules recorded in the [M02 feature definition](docs/features/M02-sensor-to-display/feature.md).
 
 W01 selects native ESP32-S3 USB for programming and diagnostics; the current N16R8 environment
 enables its USB CDC serial interface and preserves GPIO19/20. UART remains a separate recovery
@@ -107,7 +108,7 @@ diagnostics cannot wait indefinitely for host enumeration or a serial monitor.
 M01 currently uses [BetterButton](lib/better-button/README.md) on the N16R8 GPIO6 input. A click
 generates a normal synthetic value, a double-click generates a warning/danger value, and a long
 press advances through the three demo pages. This mapping exists only to exercise M01 and does not
-define final in-car controls. W01 documents the proposed wiring; XIAO GPIO allocation is separate.
+define final in-car controls. W01 and the L04 XIAO crosswalk document the respective carrier connections.
 
 The retained library source is MIT-licensed and its imported revision, timing behavior, and local
 adapter are documented in its [README](lib/better-button/README.md). Its 60 ms debounce, 500 ms
@@ -144,8 +145,8 @@ or writing unchanged values repeatedly.
 ## Hardware prerequisites
 
 Before live acquisition, document verified sensor terminals, signal voltage range, ADC input limits,
-board power interfaces, grounding, and protection. W01 proposes N16R8 GPIOs for the ADC's I2C and
-display SPI; XIAO allocation remains separate. A 5 V sensor supply does not establish compatibility
+board power interfaces, grounding, and protection. W01 documents N16R8 GPIOs for the ADC's I2C and
+display SPI; L04 maps the XIAO GPIOs to the same bench functions. A 5 V sensor supply does not establish compatibility
 with a 3.3 V input. Resolve the affected W01 questions and verify circuit behavior before connecting
 the sensor or ADC.
 

@@ -153,7 +153,7 @@ def main() -> None:
     for name, config in source["x-w01-views"].items():
         view = selected_view(source, config["cables"])
         view["tweak"]["append"][0] = view["tweak"]["append"][0].replace(
-            "W01 - DRAFT / NOT ASSEMBLY READY",
+            "W01 - SHARED BENCH HARNESS / DRAFT / NOT ASSEMBLY READY",
             f"W01 - {config['title']} - DRAFT / NOT ASSEMBLY READY",
         )
         views[f"bench-harness-{name}"] = view

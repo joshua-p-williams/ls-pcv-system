@@ -6,30 +6,24 @@ namespace ls_pcv {
 namespace board {
 namespace n16r8 {
 
-/// W01 Q14 N16R8 multifunction-button input GPIO, connected to ground on press.
-constexpr std::uint8_t kButtonPin = 6;
+/// GPIO assignments for the N16R8 bench carrier. These map W01 nets to the
+/// controller pins; shared peripheral settings live in board/common.
+struct Pins final {
+  /// W01 Q14 N16R8 button input GPIO, connected to ground on press.
+  static constexpr std::uint8_t kButtonPin = 6;
 
-/// W01 Q14 N16R8 I2C mapping through the LV side of the level translator.
-/// Pin assignment is the documented bench design; bus operation is verified
-/// separately during Phase 3 bring-up.
-constexpr std::uint8_t kI2cSdaPin = 8;
-constexpr std::uint8_t kI2cSclPin = 9;
-constexpr std::uint32_t kI2cFrequencyHz = 100000;
-/// W01 ADDR_GND selects the ADS1115's 7-bit 0x48 address candidate.
-constexpr std::uint8_t kAds1115Address = 0x48;
-/// Bound each ESP32 Wire transaction so a missing module cannot stall a task.
-constexpr std::uint16_t kI2cTransactionTimeoutMs = 10;
+  /// W01 Q14 I2C mapping through the translator's LV side. This is the
+  /// documented bench assignment; electrical operation is verified separately.
+  static constexpr std::uint8_t kI2cSdaPin = 8;
+  static constexpr std::uint8_t kI2cSclPin = 9;
 
-/// W01 N16R8 SPI display connections for the GC9A01 module. These aliases keep
-/// carrier-specific GPIO choices out of the display and gauge logic. They are
-/// the current bench mapping, not the future XIAO pin map.
-constexpr std::uint8_t kDisplayDcPin = 4;
-constexpr std::uint8_t kDisplayResetPin = 5;
-constexpr std::uint8_t kDisplayChipSelectPin = 10;
-constexpr std::uint8_t kDisplayMosiPin = 11;
-constexpr std::uint8_t kDisplayClockPin = 12;
-constexpr std::uint16_t kDisplayWidth = 240;
-constexpr std::uint16_t kDisplayHeight = 240;
+  /// W01 SPI/control connections for the GC9A01 module.
+  static constexpr std::uint8_t kDisplayDcPin = 4;
+  static constexpr std::uint8_t kDisplayResetPin = 5;
+  static constexpr std::uint8_t kDisplayChipSelectPin = 10;
+  static constexpr std::uint8_t kDisplayMosiPin = 11;
+  static constexpr std::uint8_t kDisplayClockPin = 12;
+};
 
 }  // namespace n16r8
 }  // namespace board

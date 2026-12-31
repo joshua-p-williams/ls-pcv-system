@@ -33,7 +33,7 @@ For a **hypothetical example, not project data or an alarm setting**:
 
 > If the engine repeatedly produces +2 inH2O at 6,000 RPM/WOT and later produces +8 inH2O under comparable conditions, the increase warrants investigation. It does not, by itself, establish worn rings or any other specific failure.
 
-The project has two connected purposes: monitor changes in crankcase behavior and provide the instrumentation needed to design and validate the ventilation system. Firmware, automated trending, alarm behavior and correlation with engine data remain development goals; the current prototype does not yet implement those capabilities. See the [measurement architecture](hardware/architecture/measurement-system.md), [firmware requirements](firmware/README.md) and [test plan](docs/testing/test-plan.md) for the work toward them.
+The project has two connected purposes: monitor changes in crankcase behavior and provide the instrumentation needed to design and validate the ventilation system. The bench firmware implements live pressure, a 30-second trend, run extrema, colored status bands and a persistent atmospheric-zero setting on N16R8 and XIAO. Long-term logging, engine-data correlation and vehicle validation remain future work; the status bands are provisional guidance, not validated engine limits. See the [measurement architecture](hardware/architecture/measurement-system.md), [firmware requirements](firmware/README.md) and [test plan](docs/testing/test-plan.md) for the work toward them.
 
 ## System concept
 
@@ -50,7 +50,7 @@ The [engine PCV overview](hardware/architecture/pcv-system.md) records the selec
 
 ## Current baseline
 
-The baseline combines reported installation and purchase information, imported artifacts, and current design choices. Purchased and modeled components have not yet established measured system performance. The [original project context](docs/LS_PCV_SYSTEM_CONTEXT.md) preserves earlier reasoning and superseded proposals.
+The baseline combines reported installation and purchase information, imported artifacts, and current design choices. M02/M03 record working bench electronics and practical pressure comparisons; modeled ventilation parts and the vehicle installation still require their own evaluation. The [original project context](docs/LS_PCV_SYSTEM_CONTEXT.md) preserves earlier reasoning and superseded proposals.
 
 | Area | State |
 | --- | --- |
@@ -58,10 +58,10 @@ The baseline combines reported installation and purchase information, imported a
 | Restrictor | 3.0 mm baseline; 2.0 and 4.0 mm comparison variants; initial PAHT-CF print reported complete |
 | Relief | Three EVIL ENERGY valves purchased; advertised 0.5 PSI opening pressure; approximately 0.1 PSI desired, modification/bench validation pending |
 | Pressure tap | [Inline block and separate barbs](cad/pressure-tap/README.md) modeled; PAHT-CF tap print reported; annealing with the restrictor planned; fit/sealing validation pending |
-| Instrumentation | FTP sensor and HiSport 13585316 pigtail reported on hand; sourced terminal map adopted; physical fit, lead checks and calibration pending |
+| Instrumentation | FTP sensor/pigtail used in the live bench chain; manual S8830 pressure comparisons recorded in M02/M03; certified calibration and vehicle installation not established |
 | Power | [SSLHONG B09NVG35CX](hardware/components/gauge-power-supply/README.md) purchased for USD 13.99; advertised 8-60 V input, 5 V / 3 A USB-C output; validation pending |
-| Gauge | ESP32-S3 bench/XIAO boards, GC9A01 TFTs, and ADS1115 modules purchased; 5 V ADC, translated I2C, RC values and W01 bench wiring documented; electrical checks, firmware, final display layout and enclosure pending |
-| Repository | Documentation, catch-can photos, native restrictor CAD, 3MF variants, and model views imported; measured data still pending |
+| Gauge | N16R8 and XIAO live firmware bench exercised; GC9A01, 5 V ADS1115 and translated I2C operating; [custom carrier preparation](hardware/schematics/gauge-carrier/README.md) and enclosure work next |
+| Repository | Hardware/CAD records and firmware M00-M03 documented; bench observations retained with evidence limits |
 
 Primary pressure unit: **inH2O**, relative to atmosphere; negative means vacuum. Approximately -3 to -8 inH2O at hot idle/light cruise is a provisional tuning target, not a GM specification or a validated limit. The 3 mm restrictor is a baseline, not a proven final choice.
 
@@ -92,7 +92,7 @@ Primary pressure unit: **inH2O**, relative to atmosphere; negative means vacuum.
 | [Gauge power supply](hardware/components/gauge-power-supply/README.md) | Converter selection, power plan, and mounting reference |
 | [Check valve / relief](hardware/components/check-valve-relief-valve/README.md) | Purchased valve, vendor claims, and relief-validation needs |
 | [Datasheets](hardware/datasheets/README.md) | Preserved vendor revisions and official source links |
-| [firmware/](firmware/README.md) | Gauge requirements, Codex development workflow and planned ESP32-S3 environment |
+| [firmware/](firmware/README.md) | Shared N16R8/XIAO firmware, setup instructions and Codex development workflow |
 | [docs/testing/](docs/testing/test-plan.md) | Planned bench and vehicle validation |
 | [Open questions](docs/open-questions.md) | Follow-up questions, evidence needed and bench-harness dependencies |
 | [docs/status.md](docs/status.md) | Next work and unresolved decisions |
@@ -110,7 +110,9 @@ Use the BOM for current purchase/inventory facts, component READMEs for current 
 
 Use UTF-8, LF line endings, descriptive lowercase kebab-case names where practical, and explicit units. Preserve native CAD source and raw measurements. For important changes, record the reason, evidence, validation, and unresolved questions alongside the affected component.
 
-The M01 synthetic gauge remains available as `n16r8_demo`; its N16R8 display/button behavior and 12/12 M01 gauge-core tests are confirmed. M02's live `n16r8` sensor-to-display firmware, `n16r8_adc` diagnostic, and 31/31 Windows host tests now build/pass. The FTP sensor has produced a recorded atmospheric output through the RC filter and ADS1115, but controlled pressure/vacuum characterization and on-device live-display checks remain. Native Linux host tests and firmware build/upload are pending. M01 remains sensor-independent. Documentation and wiring checks are available in [tools/check-repository.py](tools/check-repository.py). With [W01's Python drawing dependencies](hardware/wiring/bench/README.md#rendering-and-validation) installed, run `python tools/check-repository.py` from the repository root. It checks public Markdown links/anchors and filename case, generated W01 source/renderer fingerprints and schedule, and L01/L03 connectivity. It does not build firmware or validate hardware. Also run `git diff --check` and `git diff --cached --check`, review new files and the staged versions, and visually inspect changed diagrams.
+The M01 synthetic gauge remains available as `n16r8_demo`. M02/M03 record the live sensor-to-display path on both N16R8 and XIAO, including pressure pages, zero capture/persistence, and bench manometer comparisons. The M03 closeout records 40/40 host tests and successful Windows builds; native Linux verification remains pending. These practical bench results are not certified calibration or vehicle validation. See [project status](docs/status.md), the [M02 task record](firmware/docs/features/M02-sensor-to-display/tasks.md), and the [M03 task record](firmware/docs/features/M03-xiao-firmware-parity/tasks.md).
+
+Documentation and wiring checks are available in [tools/check-repository.py](tools/check-repository.py). With [W01's Python drawing dependencies](hardware/wiring/bench/README.md#rendering-and-validation) installed, run `python tools/check-repository.py` from the repository root. It checks public Markdown links/anchors and filename case, generated W01 source/renderer fingerprints and schedule, and L01/L03 connectivity. It does not build firmware or validate hardware. Also run `git diff --check` and `git diff --cached --check`, review new files and the staged versions, and visually inspect changed diagrams.
 
 ## Private intake workflow
 
@@ -122,10 +124,10 @@ Ignored directories are local only. On a fresh clone, create the inbox with `New
 
 ## Next steps
 
-1. Verify physical variants, measured bores, and slicer behavior against the [adopted restrictor CAD design](cad/pcv-restrictor/README.md).
-2. Confirm current parts status and final plumbing; the earlier vented installation is documented separately.
-3. Complete native Linux host tests and build/upload checks using the same checked-in project configuration. The Windows N16R8 M01 UI has been tested with the monitor open and closed. The development protoboard is reported assembled; reconcile its as-built wiring and record continuity/rail checks separately from firmware verification. Upload `n16r8` for the first integrated live-display check; confirm page behavior and monitor-independent operation before proceeding to controlled pressure/vacuum characterization and the Phase 6 saved-zero workflow.
-4. Characterize the sensor and relief valve on the bench before vehicle tuning.
+1. Continue the [XIAO gauge-carrier PCB](hardware/schematics/gauge-carrier/README.md): confirm module footprints, orientation and clearances (Q32/Q33), then develop placement and the board outline. The initial multi-sheet schematic exists; no PCB layout has been released.
+2. Review remaining power and sensor-interface margins for the carrier (Q11-Q13, Q17, Q19 and Q29).
+3. Continue separate PCV, relief-valve, sensor-calibration and vehicle validation using the [test plan](docs/testing/test-plan.md).
+4. Complete native Linux firmware build and host-test verification using the checked-in project configuration.
 
 This design is specific to this engine until evidence supports broader use. The gauge is a diagnostic instrument, not a certified safety device. See the [test plan](docs/testing/test-plan.md) for validation gates.
 

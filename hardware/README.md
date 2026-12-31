@@ -7,7 +7,7 @@ Start with the [diagram inventory](DIAGRAMS.md) to choose upcoming documentation
 - [Pinouts](pinouts/README.md): module and connector identities and interface evidence.
 - [Wiring](wiring/README.md): separate bench and vehicle harnesses.
 - [Wokwi illustrations and simulation](../simulation/wokwi/README.md): L01's initial component-and-wire view, virtual/physical mappings and future ESP32 simulation.
-- [Schematics and layouts](schematics/README.md): optional spatial illustrations and future circuit projects.
+- [Schematics and layouts](schematics/README.md): circuit sources and the [XIAO gauge carrier PCB design brief](schematics/gauge-carrier/README.md).
 - [BOM](bom/parts.md): existing procurement authority.
 - [Mechanical CAD](../cad/README.md): restrictor and pressure-tap models, exports and fabrication records.
 - [Datasheets](datasheets/README.md): preserved reference revisions.

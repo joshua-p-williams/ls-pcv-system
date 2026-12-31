@@ -22,9 +22,9 @@ W01 proposes the sequence and verification gates; unresolved section prerequisit
 
 ## Controller configurations
 
-W01 uses the N16R8 ESP32-S3 development board. The XIAO ESP32-S3 remains the finished-gauge target and requires the same complete wiring design, explicit pin assignments and phased assembly/verification approach. Bench results inform the XIAO design but do not verify its different power paths, GPIO allocation or load capacity.
+W01 documents one shared set of bench peripherals and carrier-side functions. Its current WireViz diagram shows the N16R8 development board connected directly through the removable controller socket. The intended finished-gauge XIAO is documented as a second, mutually exclusive controller configuration: its [L04 socket add-on and GPIO/power crosswalk](bench/protoboard/xiao-controller-addon.md) map XIAO pins to those same carrier contacts. J1's GPIO labels remain N16R8-specific; the XIAO mapping and USB/VBUS power route are different. Use one board at a time.
 
-Keep each board's physical connections explicit in its harness configuration, with shared functional names where useful. Match those assignments to the corresponding [firmware board configuration](../../firmware/README.md#board-configurations). A XIAO bench validation configuration and installed vehicle wiring have distinct operating conditions; do not substitute the N16R8 map or treat a board change as only a firmware change. Create the XIAO artifacts when their scope is selected, retaining W05 for vehicle wiring.
+The XIAO add-on is a proposed physical implementation, not yet a verified XIAO harness build. N16R8 bench tests do not verify the XIAO's regulator margin, USB/VBUS behavior, physical fit or firmware configuration. Keep board-specific connections explicit and match them to the corresponding [firmware board configuration](../../firmware/README.md#board-configurations). Bench wiring and installed vehicle wiring have distinct operating conditions; retain W05 for vehicle wiring.
 
 ## Bench power requirements
 

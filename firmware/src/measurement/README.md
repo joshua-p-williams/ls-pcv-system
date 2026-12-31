@@ -53,9 +53,10 @@ above it means vacuum.
 
 ## Bus and source ownership
 
-`I2cRegisterBus` limits the ADC driver to checked 16-bit register operations. The N16R8
-`ArduinoWireBus` adapts that contract to Arduino `Wire`, sets the W01 GPIO8/GPIO9 mapping and
-100 kHz candidate, and applies a finite transaction timeout. Native tests substitute a fake bus to
+`I2cRegisterBus` limits the ADC driver to checked 16-bit register operations. The shared
+`board/common/arduino_wire_bus.hpp` adapter implements that contract with Arduino `Wire`; the
+active board profile supplies SDA/SCL pins, while `board/common/peripheral_config.hpp` supplies the
+shared bus rate, ADS1115 address, and finite transaction timeout. Native tests substitute a fake bus to
 exercise register order, configuration, readiness, sign extension, voltage scaling, NACK/timeout
 handling, and bad conversion states without needing an ESP32 or ADS1115.
 
@@ -69,12 +70,13 @@ suppresses the numeric pressure. No routine serial output or LVGL dependency exi
 
 ## Phase 3 voltage-acquisition bench build
 
-The PlatformIO environment `n16r8_adc` composes the N16R8 `Wire` adapter with
-`Ads1115PressureSource`. A FreeRTOS acquisition task owns every ADS1115 transaction and publishes
-immutable snapshots through a one-entry mailbox. The Arduino loop prints the latest raw code and
-derived A0 voltage in microvolts over USB no more than four times per second. If monitor output is
-slow or absent, older diagnostic snapshots may be skipped; the acquisition task continues to
-process conversions. This is useful when display refresh is not part of the electrical test.
+The PlatformIO environment `n16r8_adc` composes the shared Arduino `Wire` adapter with the N16R8
+GPIO profile and `Ads1115PressureSource`. A FreeRTOS acquisition task owns every ADS1115
+transaction and publishes immutable snapshots through a one-entry mailbox. The Arduino loop prints
+the latest raw code and derived A0 voltage in microvolts over USB no more than four times per
+second. If monitor output is slow or absent, older diagnostic snapshots may be skipped; the
+acquisition task continues to process conversions. This is useful when display refresh is not part
+of the electrical test.
 
 The log identifies ADC configuration, acquisition state, sequence number, acquisition time, raw
 code, and calculated voltage. `voltage_read` means a new code and its calculated voltage were read;
@@ -105,6 +107,17 @@ Subtracting that reference corrects an offset only; it does not change either pr
 the pressure calibration, or set the warning/danger thresholds. The firmware prompts for the
 engine off and cold with the oil cap open, but cannot sense or enforce those physical conditions.
 
+When a capture finishes, the live firmware emits an `M02_ZERO_CAPTURE` diagnostic line with the
+observed window minimum and maximum (`min_uV`, `max_uV`), their peak-to-peak difference (`p2p_uV`),
+and the configured stability limit (`limit_uV`). These values describe the exact 64-conversion
+window evaluated by the capture; they help distinguish ordinary conversion variation from a
+pressure change during capture. The current prototype limit is 8,000 µV, selected after two XIAO
+atmospheric windows measured 3,750 µV and 6,000 µV peak-to-peak. On 2026-11-25, an atmospheric
+capture measured 6,375 µV and was accepted, while a capture with applied positive pressure measured
+29,625 µV peak-to-peak and was rejected. These results show the rule distinguishing those observed
+cases; they do not establish a universal pressure threshold or characterize every possible signal
+change. The diagnostic values do not themselves alter the acceptance rule.
+
 `ZeroReferenceManager` owns the family-default fallback and commits a new active value only after
 the storage adapter confirms a successful write. `PreferencesZeroStore` uses ESP32 Preferences,
 which stores key/value settings in NVS (nonvolatile storage) that survives restart. The record has
@@ -115,7 +128,11 @@ can substitute a fake store and verify acceptance, fallback, corruption and writ
 hardware. On first use the adapter opens or creates the empty NVS namespace in read/write mode, then
 checks for the zero key; this avoids treating a not-yet-created namespace as a storage failure and
 does not save a zero value. A zero is written only after explicit confirmation and successful
-capture. Actual power-cycle retention and user cancellation still need on-device verification.
+capture. XIAO saved-zero loading/application after power cycling and the Cancel path retaining its
+`Saved 1.474 V` setting were confirmed on 2026-11-25; see the
+[M03 verification record](../../docs/features/M03-xiao-firmware-parity/tasks.md). Independence from
+the N16R8's saved record was confirmed in the tested controller-swap sequence; the two displayed
+settings remained 1.472 V on N16R8 and 1.474 V on XIAO.
 
 ## Reference
 

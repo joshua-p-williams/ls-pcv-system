@@ -29,11 +29,11 @@ if problems:raise SystemExit('\n'.join(problems))
 print('PASS: all rendered wire paths clear unrelated occupied pad centers by at least 9 SVG units; local Markdown links/images exist.')
 
 manifest=json.loads((HERE/'generated/png-generation.json').read_text(encoding='utf-8'))
-for name in ['generate-plan.py','render-board.py','export-png.mjs','../bench-harness.yml']:
+for name in ['generate-plan.py','render-board.py','generate-xiao-addon.py','xiao-controller-addon.yml','export-png.mjs','../bench-harness.yml']:
     digest=hashlib.sha256((HERE/name).read_bytes()).hexdigest()
     if manifest['sources'].get(name) != digest:
         raise SystemExit(f"Stale L04 generation source: {name}; regenerate SVGs and PNGs")
-for name in r['views']:
+for name in list(r['views']) + ['xiao-controller-addon']:
     for ext in ['svg','png']:
         path=HERE/'generated'/f'{name}.{ext}'
         digest=hashlib.sha256(path.read_bytes()).hexdigest()
